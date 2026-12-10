@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block content %}
+<div class="glass-panel auth-box">
+    <h2 class="text-cyan">حساب جديد</h2>
+    <form method="POST">
+        <div class="input-group"><label>اسم المستخدم</label><input type="text" name="username" required></div>
+        <div class="input-group"><label>كلمة المرور</label><input type="password" name="password" required></div>
+        <button type="submit" class="btn btn-primary w-100">إنشاء الحساب</button>
+    </form>
+    <p class="text-center mt-3">لديك حساب؟ <a href="{{ url_for('auth.login') }}" class="text-pink">دخول</a></p>
+</div>
+{% endblock %}

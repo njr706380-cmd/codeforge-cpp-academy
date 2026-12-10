@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}لوحتي — CODEFORGE{% endblock %}
+{% block content %}
+<h1 class="page-title">لوحة التعلم</h1>
+
+<section class="grid-2">
+  <article class="card">
+    <h2>التقدم الإجمالي</h2>
+    <progress class="bar" value="{{ ov.percent }}" max="100"></progress>
+    <p><strong>{{ ov.percent }}%</strong></p>
+    <p class="muted">محسوب من الدروس المتاحة حالياً ({{ ov.total }} درساً) وسيتغير كلما أُضيفت دروس جديدة.</p>
+  </article>
+  <article class="card">
+    <h2>الإحصائيات</h2>
+    <ul class="status-list">
+      <li>الدروس المكتملة: <strong>{{ ov.completed }}</strong> من {{ ov.total }}</li>
+      <li>الاختبارات الناجحة: <strong>{{ ov.quizzes_passed }}</strong></li>
+      <li>الإنجازات: <strong>{{ ov.achievements|length }}</strong></li>
+      <li>المرحلة الحالية:
+        {% if ov.current_stage %}<strong>{{ ov.current_stage.stage.title_ar }}</strong>{% else %}—{% endif %}</li>
+      <li>آخر درس:
+        {% if ov.last_lesson %}
+          <a href="{{ url_for('learn.lesson', stage_no=ov.last_lesson.stage_no, lesson_no=ov.last_lesson.lesson.number) }}">{{ ov.last_lesson.lesson.title_ar }}</a>
+          <span class="muted" dir="ltr">({{ ov.last_lesson.at.strftime('%Y-%m-%d') }})</span>
+        {% else %}لم تبدأ بعد{% endif %}</li>
+    </ul>
+    {% if ov.next_lesson %}
+      <p><a class="btn btn-primary"
+        href="{{ url_for('learn.lesson', stage_no=ov.next_lesson.stage_no, lesson_no=ov.next_lesson.lesson.number) }}">
+        {{ 'تابع التعلم' if ov.last_lesson else 'ابدأ التعلم' }}: {{ ov.next_lesson.lesson.title_ar }}</a></p>
+    {% elif ov.pending_quiz %}
+      <p><a class="btn btn-primary" href="{{ url_for('learn.quiz', stage_no=ov.pending_quiz.stage_no) }}">
+        اختبار المرحلة {{ '%02d'|format(ov.pending_quiz.stage_no) }}</a></p>
+    {% else %}
+      <p class="muted">أكملت كل المتاح حالياً. المزيد قريباً.</p>
+    {% endif %}
+  </article>
+</section>
+
+<h2 class="section-title">المراحل المتاحة</h2>
+<ul class="plain-list">
+  {% for s in ov.stages if s.total %}
+  <li class="card row">
+    <div>
+      <strong>{{ '%02d'|format(s.stage.number) }} — {{ s.stage.title_ar }}</strong>
+      <div class="muted">{{ s.done_count }}/{{ s.total }} دروس
+        {% if s.quiz %}— الاختبار: {{ 'ناجح ✓' if s.quiz.passed else 'لم يُجتز' }}{% endif %}</div>
+      <progress class="bar bar-sm" value="{{ s.done_count }}" max="{{ s.total }}"></progress>
+    </div>
+    {% if s.status in ('open', 'completed') %}
+      <a class="btn" href="{{ url_for('learn.stage', number=s.stage.number) }}">فتح</a>
+    {% else %}
+      <span class="muted">🔒 مقفلة</span>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,27 @@
+"""Stage list of the C++ curriculum (titles only; lessons come in Phase 4)."""
+
+STAGES = [
+    (1, "مقدمة في البرمجة", "Introduction to Programming"),
+    (2, "مقدمة في C++", "Introduction to C++"),
+    (3, "بنية برنامج C++", "Structure of C++ Program"),
+    (4, "الإخراج", "Output and cout"),
+    (5, "الإدخال", "Input and cin"),
+    (6, "المتغيرات", "Variables"),
+    (7, "أنواع البيانات", "Data Types"),
+    (8, "العوامل", "Operators"),
+    (9, "الشروط", "Conditions"),
+    (10, "جملة switch", "Switch"),
+    (11, "الحلقات التكرارية", "Loops"),
+    (12, "الزيادة والنقصان", "Increment and Decrement"),
+    (13, "المصفوفات", "Arrays"),
+    (14, "النصوص", "Strings"),
+    (15, "الدوال", "Functions"),
+    (16, "المؤشرات", "Pointers"),
+    (17, "المراجع", "References"),
+    (18, "البُنى", "Structures"),
+    (19, "البرمجة كائنية التوجه", "Object-Oriented Programming"),
+    (20, "الأصناف والكائنات", "Classes and Objects"),
+    (21, "الوراثة", "Inheritance"),
+    (22, "تعدد الأشكال", "Polymorphism"),
+    (23, "مشاريع عملية", "Practical Projects"),
+]

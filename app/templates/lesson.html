@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block content %}
+<a href="{{ url_for('main.learning_path') }}" class="back-link text-cyan">← العودة للمسار</a>
+<div class="glass-panel lesson-container">
+    <h1 class="text-cyan">{{ lesson.title_ar }}</h1>
+    <h2 class="text-pink">{{ lesson.title_en }}</h2>
+    <hr class="divider">
+    <div class="lesson-content">{{ lesson.content | safe }}</div>
+    <div class="lesson-footer">
+        {% if not is_completed %}
+        <form method="POST" action="{{ url_for('main.complete_lesson', lesson_id=lesson.id) }}">
+            <button type="submit" class="btn btn-primary w-100">إتمام الدرس والانتقال</button>
+        </form>
+        {% else %}
+        <div class="alert alert-success">🎉 لقد أكملت هذا الدرس!</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

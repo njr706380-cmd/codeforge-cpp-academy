@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}ملفي الشخصي — CODEFORGE{% endblock %}
+{% block content %}
+<h1 class="page-title">ملفي الشخصي</h1>
+<section class="card">
+  <p><strong>الاسم:</strong> {{ g.user.display_name }}</p>
+  <p><strong>اسم المستخدم:</strong> <span dir="ltr">{{ g.user.username }}</span></p>
+  <p><strong>تاريخ التسجيل:</strong> <span dir="ltr">{{ g.user.created_at.strftime('%Y-%m-%d') }}</span></p>
+  <p><strong>المرحلة الحالية:</strong>
+    {% if ov.current_stage %}{{ ov.current_stage.stage.title_ar }}{% else %}—{% endif %}</p>
+  <p><strong>التقدم:</strong> {{ ov.percent }}%</p>
+  <p><strong>الدروس المكتملة:</strong> {{ ov.completed }} من {{ ov.total }}</p>
+  <p><strong>الاختبارات الناجحة:</strong> {{ ov.quizzes_passed }}</p>
+  <p><strong>التحديات البرمجية الناجحة:</strong> {{ ov.challenges_passed }}</p>
+  <a class="btn" href="{{ url_for('learn.dashboard') }}">فتح لوحة التعلم</a>
+</section>
+
+<h2 class="section-title">الإنجازات</h2>
+{% if ov.achievements %}
+<ul class="plain-list">
+  {% for a in ov.achievements %}
+  <li class="card row"><span>🏆 {{ a.title }}</span>
+    <span class="muted" dir="ltr">{{ a.earned_at.strftime('%Y-%m-%d') }}</span></li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="muted">لا إنجازات بعد. أكمل أول درس لتحصل على أول إنجاز.</p>
+{% endif %}
+{% endblock %}

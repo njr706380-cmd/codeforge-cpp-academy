@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1 class="hero-title" dir="ltr">CODEFORGE <span class="accent">C++ Academy</span></h1>
+  <p class="hero-tag" dir="ltr">Learn the Logic. Write the Code. Build Your Future.</p>
+  <p class="hero-text">
+    منصة عربية تفاعلية لتعلّم لغة C++ من الصفر: شرح مبسّط، أمثلة، تحديات، واختبارات
+    مع فتح المراحل تدريجياً.
+  </p>
+  <div class="hero-actions">
+    {% if g.user and ov.last_lesson and ov.next_lesson %}
+      <a class="btn btn-primary" dir="ltr"
+         href="{{ url_for('learn.lesson', stage_no=ov.next_lesson.stage_no, lesson_no=ov.next_lesson.lesson.number) }}">Continue Learning</a>
+    {% else %}
+      <a class="btn btn-primary" dir="ltr"
+         href="{{ url_for('learn.lesson', stage_no=1, lesson_no=1) }}">Start Learning</a>
+    {% endif %}
+    {% if g.user %}
+      <a class="btn" href="{{ url_for('learn.dashboard') }}">لوحتي</a>
+    {% else %}
+      <a class="btn" href="{{ url_for('auth.register') }}">إنشاء حساب</a>
+      <a class="btn" href="{{ url_for('auth.login') }}">تسجيل الدخول</a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="grid-2">
+  {% if g.user %}
+  <article class="card">
+    <h2>تقدمك</h2>
+    <progress class="bar" value="{{ ov.percent }}" max="100"></progress>
+    <p class="muted">{{ ov.percent }}% — {{ ov.completed }} من {{ ov.total }} دروس متاحة</p>
+    {% if ov.achievements %}
+    <p class="muted">آخر إنجازاتك:</p>
+    <ul class="status-list">{% for a in ov.achievements[:3] %}<li>🏆 {{ a.title }}</li>{% endfor %}</ul>
+    {% endif %}
+  </article>
+  {% endif %}
+  <article class="card">
+    <h2>حالة المنصة</h2>
+    <ul class="status-list">
+      <li><span class="dot ok"></span> المنهج: {{ stages|length }} مرحلة، المتاح منها الآن: {{ ov.stages|selectattr('total')|list|length }}</li>
+      <li><span class="dot ok"></span> الحسابات وحفظ التقدم: مفعّلة</li>
+      <li><span class="dot {{ 'ok' if exec_enabled else 'off' }}"></span>
+          تشغيل أكواد C++: {{ 'مفعّل' if exec_enabled else 'معطّل (قيد البناء)' }}</li>
+    </ul>
+  </article>
+  <article class="card">
+    <h2>رحلتك</h2>
+    <p class="flow" dir="ltr">LEARN → UNDERSTAND → CODE → RUN → TEST → PASS → ADVANCE</p>
+  </article>
+</section>
+
+<section>
+  <h2 class="section-title">أولى المراحل</h2>
+  <div class="stage-grid">
+    {% for num, ar, en in stages[:6] %}
+    <div class="stage-card">
+      <span class="stage-num" dir="ltr">{{ '%02d'|format(num) }}</span>
+      <div class="stage-ar">{{ ar }}</div>
+      <div class="stage-en" dir="ltr">{{ en }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  <p class="center"><a class="btn" href="{{ url_for('main.path') }}">عرض كل المراحل</a></p>
+</section>
+{% endblock %}

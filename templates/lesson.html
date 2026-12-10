@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}{{ item.lesson.title_ar }} — CODEFORGE{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{{ url_for('main.path') }}">مسار التعلم</a> ›
+  <a href="{{ url_for('learn.stage', number=s.stage.number) }}">{{ s.stage.title_ar }}</a> ›</p>
+<h1 class="page-title">{{ item.lesson.title_ar }}
+  <span class="sub" dir="ltr">{{ item.lesson.title_en }}</span></h1>
+<p class="muted">الدرس {{ item.lesson.number }} من {{ s.total }}</p>
+
+<section class="lesson-section">
+  <h2>الشرح</h2>
+  {% for p in body.explanation %}<p>{{ p }}</p>{% endfor %}
+</section>
+
+<section class="lesson-section">
+  <h2>المصطلحات المهمة</h2>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th dir="ltr">English</th><th>العربية</th></tr></thead>
+    <tbody>
+    {% for en, ar in body.terms %}
+      <tr><td dir="ltr"><code>{{ en }}</code></td><td>{{ ar }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+
+<section class="lesson-section card-soft">
+  <h2>مثال من الحياة</h2>
+  <p>{{ body.analogy }}</p>
+</section>
+
+<section class="lesson-section">
+  <h2>أمثلة وشرح كل سطر</h2>
+  {% for ex in body.examples %}
+  <div class="example">
+    <h3>{{ ex.title }}</h3>
+    <pre class="code" dir="ltr"><code>{{ ex.code }}</code></pre>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th dir="ltr">Code</th><th>الشرح</th></tr></thead>
+      <tbody>
+      {% for code, text in ex.lines %}
+        <tr><td dir="ltr"><code>{{ code }}</code></td><td>{{ text }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% if ex.output %}
+      <p class="muted">الناتج:</p>
+      <pre class="code out" dir="ltr">{{ ex.output }}</pre>
+    {% endif %}
+  </div>
+  {% endfor %}
+</section>
+
+<section class="lesson-section">
+  <h2>الأخطاء الشائعة</h2>
+  <ul>{% for m in body.mistakes %}<li>{{ m }}</li>{% endfor %}</ul>
+</section>
+
+<section class="lesson-section card-soft">
+  <h2>ملخص الدرس</h2>
+  <ul>{% for m in body.summary %}<li>{{ m }}</li>{% endfor %}</ul>
+</section>
+
+<section class="lesson-section">
+  <h2>أسئلة المراجعة</h2>
+  <p class="muted">فكّر في الإجابة أولاً ثم اضغط على السؤال لرؤيتها.</p>
+  {% for q, a in body.review %}
+  <details class="qa"><summary>{{ q }}</summary><p>{{ a }}</p></details>
+  {% endfor %}
+</section>
+
+<section class="lesson-section lesson-actions">
+  {% if challenges %}
+    {% for ch in challenges %}<a class="btn" href="{{ url_for('challenges.page', cid=ch.id) }}">التطبيق العملي: {{ ch.title }}</a>{% endfor %}
+  {% else %}
+    <a class="btn" href="{{ url_for('playground.page') }}">الانتقال إلى التطبيق العملي (المحرر)</a>
+  {% endif %}
+  {% if item.done %}
+    <div class="alert alert-success">أكملت هذا الدرس ✓</div>
+  {% else %}
+    <form method="post" action="{{ url_for('learn.complete', stage_no=s.stage.number, lesson_no=item.lesson.number) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-primary" type="submit">أكملت الدرس ✓</button>
+    </form>
+  {% endif %}
+</section>
+
+<nav class="lesson-nav">
+  {% if prev_item %}
+    <a class="btn" href="{{ url_for('learn.lesson', stage_no=s.stage.number, lesson_no=prev_item.lesson.number) }}">→ الدرس السابق</a>
+  {% else %}<span></span>{% endif %}
+  {% if next_item and next_item.unlocked %}
+    <a class="btn" href="{{ url_for('learn.lesson', stage_no=s.stage.number, lesson_no=next_item.lesson.number) }}">الدرس التالي ←</a>
+  {% else %}
+    <a class="btn" href="{{ url_for('learn.stage', number=s.stage.number) }}">قائمة الدروس</a>
+  {% endif %}
+</nav>
+{% endblock %}

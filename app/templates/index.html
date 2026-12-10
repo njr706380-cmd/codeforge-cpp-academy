@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block content %}
+<div class="hero glass-panel">
+    <h1 class="glow-text">CODEFORGE</h1>
+    <h2>C++ ACADEMY</h2>
+    <p>Learn the Logic. Write the Code. Build Your Future.</p>
+    <div class="action-buttons">
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary">ابدأ الآن</a>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-secondary">تسجيل الدخول</a>
+    </div>
+</div>
+{% endblock %}

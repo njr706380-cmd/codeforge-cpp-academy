@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}تسجيل الدخول — CODEFORGE{% endblock %}
+{% block content %}
+<section class="form-card">
+  <h1>تسجيل الدخول</h1>
+  {% if errors %}<div class="alert alert-error"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+  <form method="post" action="{{ url_for('auth.login') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ next or '' }}">
+    <label>اسم المستخدم
+      <input name="username" value="{{ form.get('username','') }}" dir="ltr" maxlength="30" required autocomplete="username" autocapitalize="none">
+    </label>
+    <label>كلمة المرور
+      <input type="password" name="password" dir="ltr" maxlength="128" required autocomplete="current-password">
+    </label>
+    <button class="btn btn-primary" type="submit">دخول</button>
+  </form>
+  <p class="muted">ليس لديك حساب؟ <a href="{{ url_for('auth.register') }}">أنشئ حساباً</a></p>
+</section>
+{% endblock %}

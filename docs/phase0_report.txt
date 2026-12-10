@@ -1,0 +1,89 @@
+===== 1. SYSTEM =====
+Linux localhost 5.4.274-qgki-g82179e362f33 #1 SMP PREEMPT Thu Dec 5 14:47:59 UTC 2024 aarch64 Android
+ARCH: aarch64
+Android: 13
+SDK: 33
+Termux prefix: /data/data/com.termux/files/usr
+Home: /data/data/com.termux/files/home
+Shell: /data/data/com.termux/files/usr/bin/bash
+User: u0_a323 (uid=10323)
+
+===== 2. RESOURCES =====
+Filesystem       Size Used Avail Use% Mounted on
+/dev/block/dm-42 221G 158G   62G  72% /storage/emulated/0/Android/obb
+               total        used        free      shared  buff/cache   available
+Mem:            7432        4384         155          13        3029        3047
+Swap:           6143        3485        2658
+6
+
+===== 3. PYTHON =====
+Python 3.14.10
+Python 3.14.10
+pip 26.3 from /data/data/com.termux/files/usr/lib/python3.14/site-packages/pip (python 3.14)
+sqlite3 module: 3.55.0
+venv: OK
+Flask                   3.1.3
+Jinja2                  3.1.6
+SQLAlchemy              2.1.6
+Werkzeug                3.1.9
+
+===== 4. C++ TOOLS =====
+clang: /data/data/com.termux/files/usr/bin/clang -> clang version 21.1.8
+clang++: /data/data/com.termux/files/usr/bin/clang++ -> clang version 21.1.8
+gcc: /data/data/com.termux/files/usr/bin/gcc -> clang version 21.1.8
+g++: /data/data/com.termux/files/usr/bin/g++ -> clang version 21.1.8
+make: /data/data/com.termux/files/usr/bin/make -> GNU Make 4.4.1
+cmake: NOT FOUND
+ninja: /data/data/com.termux/files/usr/bin/ninja -> 1.13.2
+gdb: NOT FOUND
+
+===== 5. ISOLATION TOOLS =====
+proot: NOT FOUND
+proot-distro: NOT FOUND
+unshare: AVAILABLE
+bwrap: NOT FOUND
+firejail: NOT FOUND
+chroot: AVAILABLE
+timeout: AVAILABLE
+prlimit: AVAILABLE
+ulimit: AVAILABLE
+setsid: AVAILABLE
+su: AVAILABLE
+sudo: NOT FOUND
+tsu: NOT FOUND
+ulimit -a:
+real-time non-blocking time  (microseconds, -R) unlimited
+core file size              (blocks, -c) 0
+data seg size               (kbytes, -d) unlimited
+scheduling priority                 (-e) 40
+file size                   (blocks, -f) unlimited
+pending signals                     (-i) 28881
+max locked memory           (kbytes, -l) 65536
+max memory size             (kbytes, -m) unlimited
+open files                          (-n) 32768
+pipe size                (512 bytes, -p) 8
+POSIX message queues         (bytes, -q) 819200
+real-time priority                  (-r) 0
+stack size                  (kbytes, -s) 8192
+cpu time                   (seconds, -t) unlimited
+max user processes                  (-u) 28881
+virtual memory              (kbytes, -v) unlimited
+file locks                          (-x) unlimited
+Root check: 10323
+
+===== 6. OTHER TOOLS =====
+git: git version 2.56.1
+curl: curl 8.23.0 (aarch64-unknown-linux-android) libcurl/8.23.0 OpenSSL/3.6.5 zlib/1.4 libssh2/1.11.1 nghttp2/1.71.0 ngtcp2/1.26.0 nghttp3/1.19.0
+wget: GNU Wget 1.25.0 built on linux-android.
+nano:  GNU nano, version 9.3
+node: v24.23.0
+npm: 12.2.3
+sqlite3: NOT FOUND
+openssl: NOT FOUND
+
+===== 7. NETWORK =====
+HTTP/2 200 
+
+===== 8. PACKAGE MANAGER =====
+Unknown command: '--version' (run 'pkg help' for usage information)
+apt 2.8.4 (aarch64)

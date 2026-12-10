@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}CODEFORGE | تعلّم C++ بطريقة تفاعلية{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-content">
+        <div class="eyebrow"><span class="status-dot"></span> بيئتك التعليمية لتعلّم البرمجة</div>
+
+        <h1>ابدأ رحلتك في عالم<br><span class="gradient-text">C++ Programming</span></h1>
+
+        <p class="hero-description">
+            افهم المفاهيم البرمجية باللغة العربية، تعلّم المصطلحات الإنجليزية،
+            طبّق ما تتعلمه، وتقدّم خطوة بعد خطوة.
+        </p>
+
+        <div class="hero-actions">
+            <a class="button button-primary" href="#learning-path">ابدأ رحلتك <span>←</span></a>
+            <a class="button button-secondary" href="#about">اكتشف المنصة</a>
+        </div>
+
+        <div class="hero-note">
+            <span>01</span> تعلّم
+            <span class="note-divider">/</span>
+            <span>02</span> طبّق
+            <span class="note-divider">/</span>
+            <span>03</span> أتقن
+        </div>
+    </div>
+
+    <div class="code-window" dir="ltr">
+        <div class="window-bar">
+            <div class="window-dots"><i></i><i></i><i></i></div>
+            <span>hello_world.cpp</span>
+            <span class="cpp-tag">C++</span>
+        </div>
+        <div class="code-content">
+            <div><span class="line">01</span> <span class="code-purple">#include</span> <span class="code-green">&lt;iostream&gt;</span></div>
+            <div><span class="line">02</span></div>
+            <div><span class="line">03</span> <span class="code-purple">int</span> <span class="code-yellow">main</span>() {</div>
+            <div><span class="line">04</span> &nbsp;&nbsp;&nbsp;&nbsp;std::<span class="code-blue">cout</span> &lt;&lt; <span class="code-orange">"Hello, World!"</span>;</div>
+            <div><span class="line">05</span> &nbsp;&nbsp;&nbsp;&nbsp;<span class="code-purple">return</span> <span class="code-number">0</span>;</div>
+            <div><span class="line">06</span> }</div>
+        </div>
+        <div class="terminal-preview">
+            <span class="terminal-label">OUTPUT</span>
+            <p><span class="terminal-symbol">›</span> Hello, World!</p>
+            <span class="terminal-success">● Process finished successfully</span>
+        </div>
+        <div class="floating-badge"><span>✦</span> Learn by doing</div>
+    </div>
+</section>
+
+<section class="features section-wrap" id="about">
+    <div class="section-heading">
+        <span class="section-kicker">YOUR LEARNING EXPERIENCE</span>
+        <h2>تعلّم بطريقة <span class="gradient-text">أذكى</span></h2>
+        <p>كل ما تحتاجه لفهم البرمجة والتدرّب عليها في مكان واحد.</p>
+    </div>
+
+    <div class="feature-grid">
+        <article class="feature-card">
+            <div class="feature-icon green-icon">▤</div>
+            <h3>شرح ثنائي اللغة</h3>
+            <p>شرح عربي واضح مع المصطلحات الإنجليزية المهمة وأمثلة مبسطة.</p>
+            <span class="feature-en">Bilingual Learning</span>
+        </article>
+
+        <article class="feature-card">
+            <div class="feature-icon blue-icon">&lt;/&gt;</div>
+            <h3>تطبيق عملي</h3>
+            <p>انتقل من فهم الفكرة إلى كتابة الأكواد والتدرّب عليها بنفسك.</p>
+            <span class="feature-en">Hands-on Practice</span>
+        </article>
+
+        <article class="feature-card">
+            <div class="feature-icon purple-icon">◆</div>
+            <h3>تقدّم تدريجي</h3>
+            <p>مسار تعليمي منظم يساعدك على بناء معرفتك من الأساس.</p>
+            <span class="feature-en">Structured Learning</span>
+        </article>
+    </div>
+</section>
+
+<section class="learning-section section-wrap" id="learning-path">
+    <div class="learning-header">
+        <div>
+            <span class="section-kicker">YOUR ROADMAP</span>
+            <h2>المسار التعليمي</h2>
+            <p>ابدأ بالأساسيات، وابنِ مهاراتك درساً بعد درس.</p>
+        </div>
+        <div class="course-label"><span class="status-dot"></span> C++ Beginner Path</div>
+    </div>
+
+    <div class="lesson-grid">
+        {% for lesson in lessons %}
+        <a class="lesson-card" href="{{ url_for('lesson', lesson_id=lesson.id) }}">
+            <div class="lesson-top">
+                <span class="lesson-number">{{ "%02d"|format(lesson.id) }}</span>
+                <span class="lesson-level">{{ lesson.level }}</span>
+            </div>
+            <h3>{{ lesson.title }}</h3>
+            <p class="lesson-english" dir="ltr">{{ lesson.english }}</p>
+            <p class="lesson-description">{{ lesson.description }}</p>
+            <div class="lesson-bottom">
+                <span>◷ {{ lesson.duration }}</span>
+                <span class="lesson-open">ابدأ الدرس ←</span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="closing-banner section-wrap">
+    <div>
+        <span class="section-kicker">YOUR JOURNEY STARTS HERE</span>
+        <h2>كل مبرمج بدأ من <span class="gradient-text">السطر الأول.</span></h2>
+        <p>لا تحتاج أن تعرف كل شيء الآن. تحتاج فقط أن تبدأ.</p>
+    </div>
+    <a class="button button-primary" href="#learning-path">اختر أول درس ←</a>
+</section>
+{% endblock %}

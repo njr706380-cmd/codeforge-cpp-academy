@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}404 — CODEFORGE{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1 class="hero-title" dir="ltr">404</h1>
+  <p class="hero-text">الصفحة غير موجودة.</p>
+  <a class="btn btn-primary" href="{{ url_for('main.home') }}">العودة للرئيسية</a>
+</section>
+{% endblock %}

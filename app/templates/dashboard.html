@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block content %}
+<div class="dashboard-header">
+    <h1>أهلاً بك، <span class="text-cyan">{{ current_user.username }}</span> 👋</h1>
+    <p>استعد لتعلم البرمجة</p>
+</div>
+<div class="stats-grid">
+    <div class="glass-panel stat-card">
+        <h3>مستوى التقدم</h3>
+        <div class="circle-progress" style="--p: {{ current_user.progress }};">
+            <span>{{ current_user.progress }}%</span>
+        </div>
+    </div>
+    <div class="glass-panel stat-card">
+        <h3>روابط سريعة</h3>
+        <a href="{{ url_for('main.learning_path') }}" class="btn btn-primary w-100 mb-2">متابعة المسار</a>
+        <a href="{{ url_for('main.playground') }}" class="btn btn-secondary w-100">فتح المحرر</a>
+    </div>
+</div>
+{% endblock %}
