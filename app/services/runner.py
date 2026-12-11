@@ -143,7 +143,8 @@ def run_cpp(code, stdin_text, cfg, sandbox=False):
             env = _sandbox_env(str(proot_tmp), cfg.get("PROOT_NO_SECCOMP", True))
             ctimeout *= 2  # proot slows the compiler down
             compile_cmd = build_proot_cmd(proot, workdir, prefix, True, wide) + [
-                cxx, "-std=c++17", "-O1", "/main.cpp", "-o", "/prog"]else:
+                cxx, "-std=c++17", "-O1", "/main.cpp", "-o", "/prog"]
+        else:
             env = _clean_env(workdir)
             compile_cmd = [cxx, "-std=c++17", "-O1", "main.cpp", "-o", "prog"]
 

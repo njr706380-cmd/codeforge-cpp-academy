@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}CODEFORGE | Exam Center{% endblock %}
+{% block content %}
+<div style="text-align: center; margin-bottom: 30px;">
+    <h1 style="color: #fff; font-size: 2rem; margin-bottom: 8px; font-family: var(--font-code);">EXAM CENTER</h1>
+    <p style="color: var(--text-secondary); font-size: 0.95rem;">اختبر مهاراتك البرمجية الحقيقية.</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 15px;">
+    {% for exam in data.exams %}
+    <a href="/exams/{{ exam.id }}" style="text-decoration: none;">
+        <div class="hologram-panel" style="padding: 20px; border-right: 4px solid var(--ai-violet);">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="font-size: 1.5rem;">📝</div>
+                    <h3 style="color: #fff; font-size: 1.1rem; margin: 0;">{{ exam.title }}</h3>
+                </div>
+                <span class="badge-new" style="font-size: 0.65rem;">EASY</span>
+            </div>
+            <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 15px; direction: ltr; text-align: left;">{{ exam.question_en }}</p>
+            <div style="display: flex; justify-content: space-between; color: var(--text-secondary); font-size: 0.8rem;">
+                <span>5 أسئلة</span>
+                <span style="color: var(--success-green);">أفضل نتيجة: 90%</span>
+            </div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% endblock %}

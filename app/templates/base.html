@@ -2,34 +2,38 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CODEFORGE - C++</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="csrf-token" content="{{ csrf_token() if csrf_token else '' }}">
+    <title>CODEFORGE | C++ Academy</title>
+    <link rel="stylesheet" href="/static/css/main.css">
 </head>
 <body>
-    <nav class="navbar">
-        <div class="logo"><a href="{{ url_for('main.home') }}">CODEFORGE</a></div>
-        <div class="nav-links">
-            {% if current_user.is_authenticated %}
-                <a href="{{ url_for('main.dashboard') }}">الرئيسية</a>
-                <a href="{{ url_for('main.learning_path') }}">المسار</a>
-                <a href="{{ url_for('main.playground') }}">المحرر</a>
-                <a href="{{ url_for('auth.logout') }}" class="btn-logout">خروج</a>
-            {% else %}
-                <a href="{{ url_for('auth.login') }}">دخول</a>
-                <a href="{{ url_for('auth.register') }}">حساب جديد</a>
-            {% endif %}
-        </div>
-    </nav>
-    <div class="container">
-        {% with messages = get_flashed_messages(with_categories=true) %}
-          {% if messages %}
-            {% for category, message in messages %}
-              <div class="alert alert-{{ category }}">{{ message }}</div>
-            {% endfor %}
-          {% endif %}
-        {% endwith %}
-        {% block content %}{% endblock %}
+    <canvas id="neural-bg" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none;"></canvas>
+
+    <div class="top-bar">
+        <div class="brand">CODEFORGE</div>
     </div>
+
+    <main class="main-content fade-in">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Bottom Navigation (4 أقسام) -->
+    <div class="bottom-nav">
+        <a href="/cpp-basics" class="nav-item {% if '/cpp-basics' in request.path %}active{% endif %}">
+            <i>🧱</i><span>الأكاديمية</span>
+        </a>
+        <a href="/exams" class="nav-item {% if '/exams' in request.path %}active{% endif %}">
+            <i>📝</i><span>الامتحانات</span>
+        </a>
+        <a href="/editor" class="nav-item {% if '/editor' in request.path %}active{% endif %}">
+            <i>💻</i><span>المحرر</span>
+        </a>
+        <a href="/todos" class="nav-item {% if '/todos' in request.path %}active{% endif %}">
+            <i>🏆</i><span>الإنجازات</span>
+        </a>
+    </div>
+
+    <script src="/static/js/background.js"></script>
 </body>
 </html>

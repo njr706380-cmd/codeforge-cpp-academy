@@ -1,0 +1,96 @@
+{
+  "title": "التقييم الشامل: المستوى التأسيسي",
+  "description": "أثبت جدارتك. 6 أقسام تقيس كل مهارة. الحد الأدنى للنجاح في الكود هو 10/20.",
+  "sections": [
+    {
+      "id": "theory",
+      "name": "الفهم النظري (20 درجة)",
+      "weight": 20,
+      "questions": [
+        {
+          "type": "mcq",
+          "text": "ما هو المتغير (Variable)؟",
+          "options": ["مكان في الذاكرة يمكن تغيير قيمته", "رقم ثابت", "نوع من الشاشات", "اسم المبرمج"],
+          "correct": 0,
+          "points": 10
+        },
+        {
+          "type": "mcq",
+          "text": "ما هي الخوارزمية (Algorithm)؟",
+          "options": ["خطوات عشوائية", "سلسلة من الخطوات المنطقية لحل مشكلة", "نوع من لغات البرمجة", "خطأ في الكود"],
+          "correct": 1,
+          "points": 10
+        }
+      ]
+    },
+    {
+      "id": "commands",
+      "name": "فهم الأوامر والصياغة (15 درجة)",
+      "weight": 15,
+      "questions": [
+        {
+          "type": "mcq",
+          "text": "أي أمر يستخدم لطباعة النصوص على الشاشة؟",
+          "options": ["`cin`", "`cout`", "`print`", "`echo`"],
+          "correct": 1,
+          "points": 15
+        }
+      ]
+    },
+    {
+      "id": "analysis",
+      "name": "تحليل الأكواد (15 درجة)",
+      "weight": 15,
+      "questions": [
+        {
+          "type": "mcq",
+          "text": "ماذا يفعل هذا الكود؟\n`int x = 10;\nx = x + 5;`",
+          "options": ["ينشئ متغيراً بقيمة 10 فقط", "ينشئ متغيراً ويغير قيمته إلى 15", "يطبع الرقم 15", "يسبب خطأ"],
+          "correct": 1,
+          "points": 15
+        }
+      ]
+    },
+    {
+      "id": "prediction",
+      "name": "توقع التنفيذ (15 درجة)",
+      "weight": 15,
+      "questions": [
+        {
+          "type": "mcq",
+          "text": "ما هو الناتج من هذا الكود؟\n`int a = 5;\nint b = 2;\ncout << a / b;`",
+          "options": ["2.5", "2", "3", "0"],
+          "correct": 1,
+          "points": 15
+        }
+      ]
+    },
+    {
+      "id": "debugging",
+      "name": "تصحيح الأخطاء (15 درجة)",
+      "weight": 15,
+      "questions": [
+        {
+          "type": "mcq",
+          "text": "أين يوجد الخطأ في هذا الكود؟\n`int main() {\n    cout << \"Hi\"\n    return 0;\n}`",
+          "options": ["cout خاطئ", "نسيان الفاصلة المنقوطة ; بعد Hi", "return 0 غير صحيح", "لا يوجد خطأ"],
+          "correct": 1,
+          "points": 15
+        }
+      ]
+    },
+    {
+      "id": "coding",
+      "name": "كتابة الكود (20 درجة)",
+      "weight": 20,
+      "questions": [
+        {
+          "type": "code",
+          "text": "اكتب برنامجاً كاملاً يطبع الجملة التالية بالضبط:\nCodeforge Academy\n(استخدم cout)",
+          "expected_output": "Codeforge Academy",
+          "points": 20
+        }
+      ]
+    }
+  ]
+}

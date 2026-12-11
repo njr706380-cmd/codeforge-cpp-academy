@@ -1,11 +1,24 @@
-{% extends "base.html" %}{% block content %}
-<div class="hero glass-panel">
-    <h1 class="glow-text">CODEFORGE</h1>
-    <h2>C++ ACADEMY</h2>
-    <p>Learn the Logic. Write the Code. Build Your Future.</p>
-    <div class="action-buttons">
-        <a href="{{ url_for('auth.register') }}" class="btn btn-primary">ابدأ الآن</a>
-        <a href="{{ url_for('auth.login') }}" class="btn btn-secondary">تسجيل الدخول</a>
+{% extends "base.html" %}
+{% block title %}CODEFORGE | Welcome{% endblock %}
+{% block content %}
+<script>
+    if (localStorage.getItem('cf_visited') === 'true') {
+        window.location.href = '/dashboard';
+    }
+</script>
+<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 80vh; text-align: center;">
+    <div style="width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle, rgba(49,213,232,0.15) 0%, transparent 70%); display: flex; align-items: center; justify-content: center; margin-bottom: 40px; border: 1px solid rgba(49,213,232,0.3);">
+        <span style="font-size: 2.5rem; font-weight: 800; color: #fff; font-family: var(--font-code);">C++</span>
     </div>
+    <h1 style="font-size: 2.2rem; color: #fff; margin-bottom: 15px; font-family: var(--font-code); letter-spacing: 1px;">WELCOME TO CODEFORGE</h1>
+    <p style="font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 10px;">Your Digital Learning Universe</p>
+    <p style="font-size: 0.9rem; color: var(--neon-cyan); margin-bottom: 50px;">Learn the Logic. Write the Code. Build Your Future.</p>
+    <button onclick="enterUniverse()" class="btn-neon" style="padding: 16px 36px;">ENTER THE LEARNING UNIVERSE</button>
 </div>
+<script>
+    function enterUniverse() {
+        localStorage.setItem('cf_visited', 'true');
+        window.location.href = '/dashboard';
+    }
+</script>
 {% endblock %}

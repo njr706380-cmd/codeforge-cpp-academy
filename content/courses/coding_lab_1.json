@@ -1,0 +1,58 @@
+{
+  "title": "مختبر البرمجة التفاعلي",
+  "description": "تحديات حقيقية لتثبيت المفاهيم. استخدم التلميحات إذا تعثرت.",
+  "challenges": [
+    {
+      "id": 1,
+      "type": "إكمال كود ناقص (You Complete)",
+      "desc": "الكود التالي يحاول طباعة 'Hello World' لكنه ينقصه جزء. أضف ما ينقصه ثم شغله.",
+      "initial_code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << \"Hello World\"\n    return 0;\n}",
+      "expected": "Hello World",
+      "hints": [
+        "المترجم سيعطيك خطأ. اقرأ الخطأ جيداً.",
+        "تذكر أن كل تعليمة (أمر) في C++ يجب أن تنتهي بشيء معين.",
+        "أنت تبحث عن الفاصلة المنقوطة ; . أضفها في نهاية سطر cout."
+      ],
+      "solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << \"Hello World\";\n    return 0;\n}"
+    },
+    {
+      "id": 2,
+      "type": "تصحيح كود خاطئ (Fix Code)",
+      "desc": "المبرمج هنا ارتكب خطأ فادحاً في إنشاء المتغير. صحح الخطأ لكي يطبع 5.",
+      "initial_code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int x == 5;\n    cout << x;\n    return 0;\n}",
+      "expected": "5",
+      "hints": [
+        "أنت تعرف الفرق بين = و == من الدروس السابقة.",
+        "المتغير x يتم تعريفه وإعطاؤه قيمة أولية. لا تقارنه بشيء.",
+        "استخدم علامة = واحدة بدلاً من == في سطر int x."
+      ],
+      "solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int x = 5;\n    cout << x;\n    return 0;\n}"
+    },
+    {
+      "id": 3,
+      "type": "توقع ناتج الكود (Predict Output)",
+      "desc": "اقرأ هذا الكود بعينك (دون تشغيله أولاً)، وتوقع ماذا سيطبعه. ثم اكتب التوقع داخل البرنامج وقم بتشغيله للتأكد.",
+      "initial_code": "// اكتب كودك هنا ليطبع الناتج المتوقع\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int a = 10;\n    int b = 3;\n    \n    // ماذا يطبع هذا؟ (a - b * 2)\n    \n    return 0;\n}",
+      "expected": "4",
+      "hints": [
+        "تذكر أولوية العمليات الحسابية (الضرب قبل الطرح).",
+        "الضرب b * 2 سيتم أولاً، ثم يتم طرح الناتج من a.",
+        "b * 2 = 6 ، ثم a - 6 = 4. اكتب cout << 4; أو cout << (a - b * 2);"
+      ],
+      "solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int a = 10;\n    int b = 3;\n    cout << (a - b * 2);\n    return 0;\n}"
+    },
+    {
+      "id": 4,
+      "type": "بناء برنامج من وصف (Construct)",
+      "desc": "أنت مبرمج محترف الآن. اكتب برنامجاً كاملاً يطلب من المستخدم إدخال رقمين، ثم يطبع مجموعهما.",
+      "initial_code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    // اكتب الكود هنا\n    \n    return 0;\n}",
+      "expected": "المجموع: 15",
+      "hints": [
+        "ستحتاج إلى متغيرين (int) لتخزين الرقمين، ومتغير ثالث للنتيجة.",
+        "استخدم cin >> لقراءة الأرقام، و cout << للطباعة.",
+        "الكود سيكون كالتالي: \nint a, b;\ncin >> a >> b;\ncout << \"المجموع: \" << (a + b);"
+      ],
+      "solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int a, b;\n    cin >> a >> b;\n    cout << \"المجموع: \" << (a + b);\n    return 0;\n}"
+    }
+  ]
+}

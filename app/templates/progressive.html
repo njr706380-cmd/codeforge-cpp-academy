@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}CODEFORGE | {{ lesson.title }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto; padding: 20px;">
+    <div style="display: flex; flex-direction: row; justify-content: center; align-items: center; gap: 15px; margin-bottom: 30px; width: 100%;">
+        {% for stage in lesson.stages %}
+        <div class="step-circle" onclick="loadStage({{ loop.index0 }})" style="cursor: pointer; width: 35px; height: 35px; border-radius: 50%; background: #121F36; border: 2px solid rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.9rem; color: var(--text-secondary); transition: 0.3s;">{{ loop.index }}</div>
+        {% endfor %}
+    </div>
+
+    <div class="ai-card" style="padding: 30px; border-color: #FFB020;">
+        <h2 style="color: #FFB020; margin-bottom: 10px;" id="stage-title">{{ lesson.stages[0].title }}</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 1.1rem;" id="stage-desc">{{ lesson.stages[0].desc }}</p>
+
+        <textarea id="code-editor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" style="width: 100%; height: 250px; background: #0d1117; color: #c9d1d9; font-family: 'Fira Code', monospace; font-size: 15px; padding: 15px; border: 1px solid #30363d; border-radius: 8px; direction: ltr; text-align: left; resize: none; outline: none; line-height: 1.5;"></textarea>
+        
+        <div style="display: flex; gap: 10px; margin-top: 15px;">
+            <button class="btn-ai" onclick="runCode()" style="border-color: var(--ai-green); color: var(--ai-green); flex: 1; padding: 15px;">▶ تشغيل الكود</button>
+            <button class="btn-ai" id="next-btn" onclick="nextStage()" style="border-color: #FFB020; color: #FFB020; flex: 1; padding: 15px; display: none;">المرحلة التالية ←</button>
+        </div>
+
+        <div class="terminal" id="terminal" style="background: #000; color: #35E6A5; padding: 15px; border-radius: 8px; font-family: monospace; min-height: 80px; direction: ltr; text-align: left; margin-top: 15px; border: 1px solid #333; white-space: pre-wrap;">الناتج سيظهر هنا...</div>
+    </div>
+</div>
+
+<script>
+    const lessonData = {{ lesson | tojson | safe }};
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    let currentStageIndex = 0;
+    const editor = document.getElementById('code-editor');
+
+    // 1. استرجاع الكود المحفوظ تلقائياً (Context Persistence)
+    const savedCode = localStorage.getItem('progressive_saved_code');
+    if (savedCode) editor.value = savedCode;
+
+    // 2. حفظ الكود تلقائياً عند كل ضغطة زر (Auto-Save)
+    editor.addEventListener('input', () => {
+        localStorage.setItem('progressive_saved_code', editor.value);
+    });
+
+    function loadStage(index) {
+        currentStageIndex = index;
+        const stage = lessonData.stages[index];
+        document.getElementById('stage-title').innerText = stage.title;
+        document.getElementById('stage-desc').innerText = stage.desc;
+        
+        // تحميل كود المرحلة (أو الكود المحفوظ إذا كان نفس المرحلة)
+        editor.value = index === 0 && savedCode ? savedCode : stage.code;
+        
+        if (stage.readOnly) {
+            editor.readOnly = true;
+            editor.style.background = "#1a1f27";
+        } else {
+            editor.readOnly = false;
+            editor.style.background = "#0d1117";
+        }
+        
+        document.getElementById('terminal').innerText = "جاهز للتشغيل...";
+        document.getElementById('next-btn').style.display = 'none';
+
+        document.querySelectorAll('.step-circle').forEach((el, i) => {
+            el.style.borderColor = i === index ? '#FFB020' : 'rgba(255,255,255,0.2)';
+            el.style.color = i === index ? '#FFB020' : 'var(--text-secondary)';
+        });
+    }
+
+    async function runCode() {
+        document.activeElement.blur(); 
+        const code = editor.value;
+        const terminal = document.getElementById('terminal');
+        terminal.innerText = "جاري التجميع والتنفيذ (في بيئة آمنة)...";
+        
+        try {
+            const res = await fetch('/run_code', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+                body: JSON.stringify({ code: code })
+            });
+            const data = await res.json();
+            
+            if (data.type === 'error') {
+                terminal.innerText = data.output;
+                terminal.style.color = '#FF536B';
+            } else {
+                terminal.innerText = data.output || "تم التنفيذ بنجاح.";
+                terminal.style.color = '#35E6A5';
+                
+                const stage = lessonData.stages[currentStageIndex];
+                if (!stage.readOnly) {
+                    if (!stage.check_string || data.output.includes(stage.check_string) || code.includes(stage.check_string)) {
+                        document.getElementById('next-btn').style.display = 'block';
+                    } else {
+                        terminal.innerText += "\n\n⚠️ الكود يعمل، ولكن تأكد من تنفيذ المطلوب في الوصف.";
+                    }
+                } else {
+                     document.getElementById('next-btn').style.display = 'block';
+                }
+            }
+        } catch (e) {
+            // التعامل مع انقطاع الاتصال
+            terminal.innerText = "⚠️ تعذر الاتصال بالسيرفر. يرجى التحقق من الإنترنت وإعادة المحاولة.";
+            terminal.style.color = '#FFB020';
+        }
+    }
+
+    function nextStage() {
+        if (currentStageIndex < lessonData.stages.length - 1) {
+            loadStage(currentStageIndex + 1);
+        } else {
+            document.getElementById('terminal').innerText = "🎉 مبروك! لقد أكملت المسار التدريجي بنجاح.";
+            document.getElementById('next-btn').style.display = 'none';
+            localStorage.removeItem('progressive_saved_code'); // مسح الحفظ بعد النجاح
+        }
+    }
+
+    loadStage(0);
+</script>
+{% endblock %}

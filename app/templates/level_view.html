@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}CODEFORGE | {{ level.title }}{% endblock %}
+{% block content %}
+<div style="margin-bottom: 40px;">
+    <a href="/learn" style="color: var(--ai-cyan); margin-bottom: 10px; display: inline-block;">← العودة للخريطة</a>
+    <h1 style="font-size: 2.2rem; color: #fff;">{{ level.title }}</h1>
+    <p style="color: var(--text-secondary);">{{ level.description }}</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 16px;">
+    {% for lesson in level.lessons %}
+    <a href="/level/{{ level.level_id }}/lesson/{{ lesson.id }}" style="text-decoration: none;">
+        <div class="ai-card" style="display: flex; align-items: center; justify-content: space-between; padding: 20px;">
+            <div style="display: flex; align-items: center; gap: 20px;">
+                <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(56, 232, 255, 0.1); color: var(--ai-cyan); display: flex; align-items: center; justify-content: center; font-weight: bold; border: 1px solid var(--ai-cyan);">
+                    {{ lesson.id }}
+                </div>
+                <h3 style="color: #fff; margin: 0;">{{ lesson.title }}</h3>
+            </div>
+            <span style="color: var(--ai-cyan); font-size: 1.5rem;">←</span>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% endblock %}

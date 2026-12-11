@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}CODEFORGE | Achievements{% endblock %}
+{% block content %}
+<div style="text-align: center; margin-bottom: 30px;">
+    <h1 style="color: #fff; font-size: 2rem; margin-bottom: 8px; font-family: var(--font-code);">ACHIEVEMENTS</h1>
+    <p style="color: var(--text-secondary); font-size: 0.95rem;">تتبع تقدمك وأكمل المهام اليومية.</p>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px;">
+    <div class="hologram-panel" style="padding: 15px; text-align: center;">
+        <div style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 5px;">النقاط (XP)</div>
+        <div style="color: var(--success-green); font-size: 1.8rem; font-weight: 800; font-family: var(--font-code);">150</div>
+    </div>
+    <div class="hologram-panel" style="padding: 15px; text-align: center;">
+        <div style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 5px;">الشارات</div>
+        <div style="color: var(--neon-cyan); font-size: 1.8rem; font-weight: 800; font-family: var(--font-code);">3 🏅</div>
+    </div>
+</div>
+
+<div class="hologram-panel" style="padding: 0; overflow: hidden;">
+    <div style="padding: 18px 20px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; gap: 15px;">
+        <input type="checkbox" id="task1" onchange="saveState()" style="width: 20px; height: 20px; accent-color: var(--success-green);">
+        <label for="task1" style="color: #fff; font-size: 1.05rem;">إكمال درس الطباعة (cout)</label>
+    </div>
+    <div style="padding: 18px 20px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; gap: 15px;">
+        <input type="checkbox" id="task2" onchange="saveState()" style="width: 20px; height: 20px; accent-color: var(--success-green);">
+        <label for="task2" style="color: #fff; font-size: 1.05rem;">إكمال درس المتغيرات وأنواع البيانات</label>
+    </div>
+    <div style="padding: 18px 20px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; gap: 15px;">
+        <input type="checkbox" id="task3" onchange="saveState()" style="width: 20px; height: 20px; accent-color: var(--success-green);">
+        <label for="task3" style="color: #fff; font-size: 1.05rem;">اجتياز امتحان الشروط (if)</label>
+    </div>
+    <div style="padding: 18px 20px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; gap: 15px;">
+        <input type="checkbox" id="task4" onchange="saveState()" style="width: 20px; height: 20px; accent-color: var(--success-green);">
+        <label for="task4" style="color: #fff; font-size: 1.05rem;">اجتياز امتحان الحلقات (Loops)</label>
+    </div>
+    <div style="padding: 18px 20px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; gap: 15px;">
+        <input type="checkbox" id="task5" onchange="saveState()" style="width: 20px; height: 20px; accent-color: var(--success-green);">
+        <label for="task5" style="color: #fff; font-size: 1.05rem;">كتابة أول دالة (Function) بنفسك</label>
+    </div>
+    <div style="padding: 18px 20px; display: flex; align-items: center; gap: 15px;">
+        <input type="checkbox" id="task6" onchange="saveState()" style="width: 20px; height: 20px; accent-color: var(--success-green);">
+        <label for="task6" style="color: #fff; font-size: 1.05rem;">اجتياز جميع الامتحانات السبعة</label>
+    </div>
+</div>
+
+<div style="margin-top: 30px; text-align: center;">
+    <h3 style="color: #fff; margin-bottom: 15px; font-weight: 600;">نسبة الإنجاز اليومي: <span id="progress-text" style="color: var(--success-green); font-weight: 800;">0%</span></h3>
+    <div style="width: 100%; height: 8px; background: rgba(255,255,255,0.05); border-radius: 10px; overflow: hidden;">
+        <div id="progress-bar" style="width: 0%; height: 100%; background: var(--success-green); transition: 0.4s ease; box-shadow: 0 0 10px rgba(55, 214, 160, 0.5);"></div>
+    </div>
+</div>
+
+<script>
+    function saveState() {
+        const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+        let checkedCount = 0;
+        checkboxes.forEach(cb => {
+            // حفظ الحالة في المتصفح
+            localStorage.setItem(cb.id, cb.checked);
+            
+            if(cb.checked) checkedCount++;
+            const label = document.querySelector(`label[for="${cb.id}"]`);
+            if(cb.checked) {
+                label.style.textDecoration = 'line-through';
+                label.style.color = 'var(--text-secondary)';
+            } else {
+                label.style.textDecoration = 'none';
+                label.style.color = '#fff';
+            }
+        });
+        const percent = Math.round((checkedCount / checkboxes.length) * 100);
+        document.getElementById('progress-text').innerText = percent + '%';
+        document.getElementById('progress-bar').style.width = percent + '%';
+    }
+
+    // استرجاع الحالة عند فتح الصفحة
+    document.addEventListener('DOMContentLoaded', () => {
+        const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+        checkboxes.forEach(cb => {
+            const savedState = localStorage.getItem(cb.id);
+            if(savedState === 'true') {
+                cb.checked = true;
+            }
+        });
+        saveState(); // تحديث الشريط بناءً على الحالة المحفوظة
+    });
+</script>
+{% endblock %}

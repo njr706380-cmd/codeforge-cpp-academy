@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}اختبار المرحلة — CODEFORGE{% endblock %}
+{% block content %}
+{% set kinds = {'mcq': 'اختيار من متعدد', 'tf': 'صح أو خطأ', 'trace': 'تتبع الناتج', 'debug': 'تصحيح الخطأ'} %}
+<p class="crumbs"><a href="{{ url_for('main.path') }}">مسار التعلم</a> ›
+  <a href="{{ url_for('learn.stage', number=s.stage.number) }}">{{ s.stage.title_ar }}</a> ›</p>
+<h1 class="page-title">{{ qi.quiz.title }}</h1>
+<p class="muted">نسبة النجاح المطلوبة: {{ threshold }}%. إن لم تنجح يمكنك إعادة المحاولة ولا يضيع تقدمك.</p>
+
+<form method="post" action="{{ url_for('learn.quiz_submit', stage_no=s.stage.number) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% for q in questions %}
+  <fieldset class="q-card">
+    <legend>سؤال {{ loop.index }} من {{ questions|length }} — {{ kinds.get(q.kind, '') }}</legend>
+    <p class="q-prompt">{{ q.prompt }}</p>
+    {% if q.code %}<pre class="code" dir="ltr"><code>{{ q.code }}</code></pre>{% endif %}
+    {% for opt in q.options %}
+    <label class="opt"><input type="radio" name="q{{ q.id }}" value="{{ loop.index0 }}" required>
+      <span dir="auto">{{ opt }}</span></label>
+    {% endfor %}
+  </fieldset>
+  {% endfor %}
+  <button class="btn btn-primary" type="submit">تسليم الإجابات</button>
+</form>
+{% endblock %}

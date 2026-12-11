@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}CODEFORGE | {{ level.title }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto; padding: 20px;">
+    
+    <div style="margin-bottom: 30px;">
+        <a href="/curriculum" style="color: var(--text-secondary); text-decoration: none; font-size: 0.9rem;">← العودة للخريطة</a>
+        <div style="display: flex; align-items: center; gap: 15px; margin-top: 15px;">
+            <div style="font-size: 3rem;">{{ level.icon }}</div>
+            <div>
+                <h1 style="color: {{ level.color }}; font-size: 2rem; margin-bottom: 5px;">{{ level.title }}</h1>
+                <p style="color: var(--text-secondary); font-family: monospace; direction: ltr; text-align: left;">{{ level.title_en }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;" class="responsive-grid">
+        
+        <!-- الأهداف والدروس -->
+        <div style="display: flex; flex-direction: column; gap: 20px;">
+            <div class="ai-card" style="border-color: {{ level.color }};">
+                <h3 style="color: {{ level.color }}; margin-bottom: 15px;">🎯 الأهداف التعليمية</h3>
+                <ul style="list-style: none; padding: 0;">
+                    {% for obj in details.objectives %}
+                    <li style="color: #E2E8F0; margin-bottom: 10px; font-size: 0.95rem; display: flex; align-items: flex-start; gap: 10px;">
+                        <span style="color: {{ level.color }};">✔</span> {{ obj }}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="ai-card" style="border-color: rgba(255,255,255,0.1);">
+                <h3 style="color: #fff; margin-bottom: 15px;">📚 الدروس المتاحة</h3>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    {% for lesson in details.lessons %}
+                    <a href="{{ lesson.link }}" style="text-decoration: none;">
+                        <div style="background: rgba(255,255,255,0.03); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); color: #fff; display: flex; justify-content: space-between; align-items: center;">
+                            <span>{{ lesson.title }}</span>
+                            <span style="color: {{ level.color }};">←</span>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- المشروع والاختبار -->
+        <div style="display: flex; flex-direction: column; gap: 20px;">
+            <div class="ai-card" style="border-color: #FFB020; background: rgba(255,176,32,0.05);">
+                <h3 style="color: #FFB020; margin-bottom: 15px;">🛠️ المشروع العملي</h3>
+                <p style="color: #E2E8F0; line-height: 1.7; font-size: 0.95rem;">{{ details.project }}</p>
+                <button class="btn-ai" style="border-color: #FFB020; color: #FFB020; width: 100%; margin-top: 15px;" onclick="alert('ميزة رفع المشاريع قيد التطوير، يمكنك كتابة الكود في مختبر البرمجة وحفظه.')">إرسال المشروع</button>
+            </div>
+
+            <div class="ai-card" style="border-color: #FF536B;">
+                <h3 style="color: #FF536B; margin-bottom: 15px;">📝 تقييم الإتقان</h3>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 15px;">يجب اجتياز هذا التقييم بنسبة 80% على الأقل (مع الحد الأدنى في الكود) لفتح المستوى التالي.</p>
+                <a href="{{ details.assessment }}" class="btn-ai" style="display: block; text-align: center; border-color: #FF536B; color: #FF536B; width: 100%;">بدء التقييم</a>
+            </div>
+        </div>
+
+    </div>
+</div>
+<style>
+    @media (max-width: 768px) { .responsive-grid { grid-template-columns: 1fr !important; } }
+</style>
+{% endblock %}

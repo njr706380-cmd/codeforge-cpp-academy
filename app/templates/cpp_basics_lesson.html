@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}CODEFORGE | {{ lesson.title }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 850px; margin: 0 auto; padding: 20px; position: relative; z-index: 10;">
+    
+    <div style="margin-bottom: 20px;">
+        <a href="/cpp-basics" style="color: var(--ai-cyan); text-decoration: none; font-weight: bold;">← العودة لأكاديمية الأساسيات</a>
+    </div>
+
+    <div style="text-align: center; margin-bottom: 40px;">
+        <h1 style="color: #fff; font-size: 2.5rem; text-shadow: 0 0 20px rgba(56,232,255,0.5);"> {{ lesson.icon }} {{ lesson.title }}</h1>
+    </div>
+
+    <!-- 1. المفهوم -->
+    <div style="background: #121F36; padding: 25px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px;">
+        <h2 style="color: var(--ai-cyan); font-size: 1.4rem; margin-bottom: 15px;">💡 ما هو هذا الأمر؟</h2>
+        <p style="color: #E2E8F0; font-size: 1.1rem; line-height: 1.9; white-space: pre-wrap;">{{ lesson.concept }}</p>
+    </div>
+
+    <!-- 2. التشبيه -->
+    <div style="background: #121F36; padding: 25px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); border-right: 4px solid #35E6A5; margin-bottom: 20px;">
+        <h2 style="color: #35E6A5; font-size: 1.4rem; margin-bottom: 15px;">🌍 تشبيه من الحياة الواقعية</h2>
+        <p style="color: #E2E8F0; font-size: 1.1rem; line-height: 1.9; white-space: pre-wrap;">{{ lesson.analogy }}</p>
+    </div>
+
+    <!-- 3. تشريح الأمر -->
+    <div style="background: #121F36; padding: 25px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px;">
+        <h2 style="color: var(--ai-cyan); font-size: 1.4rem; margin-bottom: 15px;">🔬 تشريح الأمر</h2>
+        <div style="margin-top: 20px;">
+            {% for item in lesson.anatomy %}
+            <div style="display: flex; gap: 15px; margin-bottom: 15px; background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px; border-right: 3px solid #9B72FF; flex-wrap: wrap;">
+                <div style="color: var(--ai-cyan); font-family: monospace; font-size: 1.2rem; font-weight: bold; word-break: break-word; direction: ltr; text-align: left; min-width: 80px; max-width: 100%;">{{ item.part }}</div>
+                <div style="color: #94A6C8; font-size: 1rem; line-height: 1.6; flex: 1; min-width: 200px; white-space: pre-wrap;">{{ item.desc }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 4. الكود النهائي وشاشة النتائج -->
+    <div style="background: #121F36; padding: 25px; border-radius: 12px; border: 2px solid var(--ai-cyan); margin-bottom: 20px;">
+        <h2 style="color: var(--ai-cyan); font-size: 1.4rem; margin-bottom: 15px;">💻 الكود الكامل</h2>
+        <p style="color: #E2E8F0; font-size: 1.1rem; line-height: 1.9; margin-bottom: 15px; white-space: pre-wrap;">{{ lesson.code_explanation }}</p>
+        
+        <div dir="ltr" style="background-color: #000000 !important; border: 1px solid #333; border-radius: 8px; overflow: hidden; width: 100%; margin-bottom: 15px;">
+            <div style="background-color: #1a1a1a !important; color: #888; padding: 8px 15px; font-family: monospace; font-size: 0.9rem; border-bottom: 1px solid #333; text-align: left;">main.cpp</div>
+            <div style="padding: 15px; overflow-x: auto;">
+                <pre style="margin: 0; padding: 0; background: transparent; color: #35E6A5 !important; font-family: 'Courier New', monospace !important; font-size: 15px; line-height: 1.6; white-space: pre !important; direction: ltr !important; text-align: left !important;">{{ lesson.code_example }}</pre>
+            </div>
+        </div>
+
+        <!-- شاشة النتائج (تظهر فقط إذا كان هناك ناتج) -->
+        {% if lesson.output_example %}
+        <div dir="ltr" style="background-color: #0a0a0a !important; border: 1px solid #444; border-radius: 8px; overflow: hidden; width: 100%;">
+            <div style="background-color: #222 !important; color: #aaa; padding: 8px 15px; font-family: monospace; font-size: 0.9rem; border-bottom: 1px solid #444; display: flex; justify-content: space-between;">
+                <span>Output (شاشة النتائج)</span>
+                <span style="color: #35E6A5;">● يعمل</span>
+            </div>
+            <div style="padding: 15px; overflow-x: auto;">
+                <pre style="margin: 0; padding: 0; background: transparent; color: #35E6A5 !important; font-family: 'Courier New', monospace !important; font-size: 15px; line-height: 1.6; white-space: pre !important; direction: ltr !important; text-align: left !important;">{{ lesson.output_example }}</pre>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div style="text-align: center; margin-top: 40px; margin-bottom: 80px;">
+        <a href="/cpp-basics" class="btn-ai" style="border-color: var(--ai-green); color: var(--ai-green); padding: 15px 40px; font-weight: bold;">✅ لقد فهمت الأمر، العودة للأكاديمية</a>
+    </div>
+
+</div>
+{% endblock %}

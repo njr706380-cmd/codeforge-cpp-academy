@@ -1,0 +1,26 @@
+{
+  "levels": [
+    {"id": 1, "title": "مقدمة في البرمجة", "title_en": "Introduction to Programming", "icon": "🌱", "status": "available", "color": "#35E6A5", "desc": "كيف يفكر الحاسوب، الخوارزميات، ولغات البرمجة."},
+    {"id": 2, "title": "بيئة C++ وهيكل البرنامج", "title_en": "C++ Environment & Structure", "icon": "🏗️", "status": "locked", "color": "#438BFF", "desc": "المترجم، الدوال الأساسية، ومساحات الأسماء."},
+    {"id": 3, "title": "المدخلات والمخرجات", "title_en": "Output & Input", "icon": "🔄", "status": "locked", "color": "#38E8FF", "desc": "cout, cin, وتنسيق النصوص."},
+    {"id": 4, "title": "المتغيرات وأنواع البيانات", "title_en": "Variables & Data Types", "icon": "📦", "status": "locked", "color": "#9B72FF", "desc": "int, float, double, char, string, والتخزين في الذاكرة."},
+    {"id": 5, "title": "المعاملات والتعبيرات", "title_en": "Operators & Expressions", "icon": "🧮", "status": "locked", "color": "#FFB020", "desc": "العمليات الحسابية، المنطقية، وأولويات التنفيذ."},
+    {"id": 6, "title": "الشروط (Conditions)", "title_en": "Conditions", "icon": "🔀", "status": "locked", "color": "#FF536B", "desc": "if, else, switch، واتخاذ القرارات."},
+    {"id": 7, "title": "الحلقات التكرارية", "title_en": "Loops", "icon": "🔁", "status": "locked", "color": "#35E6A5", "desc": "for, while, do-while، والتحكم في التكرار."},
+    {"id": 8, "title": "الدوال (Functions)", "title_en": "Functions", "icon": "⚙️", "status": "locked", "color": "#438BFF", "desc": "بناء الأكواد المعيارية، المعاملات، والاستدعاء الذاتي."},
+    {"id": 9, "title": "المصفوفات (Arrays)", "title_en": "Arrays", "icon": "📊", "status": "locked", "color": "#9B72FF", "desc": "تخزين البيانات المتعددة والوصول إليها بالفهارس."},
+    {"id": 10, "title": "النصوص (Strings)", "title_en": "Strings", "icon": "🔤", "status": "locked", "color": "#FFB020", "desc": "التعامل مع std::string ودوال النصوص."},
+    {"id": 11, "title": "المؤشرات والمراجع", "title_en": "Pointers & References", "icon": "📍", "status": "locked", "color": "#FF536B", "desc": "عناوين الذاكرة، Dereferencing، والتحكم المباشر."},
+    {"id": 12, "title": "إدارة الذاكرة", "title_en": "Memory Management", "icon": "🧠", "status": "locked", "color": "#35E6A5", "desc": "Stack vs Heap, new, delete, والتسريبات."},
+    {"id": 13, "title": "الهياكل والتعدادات", "title_en": "Structures & Enums", "icon": "🧱", "status": "locked", "color": "#438BFF", "desc": "struct, enum, وكيفية بناء أنواع بيانات مخصصة."},
+    {"id": 14, "title": "البرمجة الكائنية (OOP)", "title_en": "Object-Oriented Programming", "icon": "🧬", "status": "locked", "color": "#9B72FF", "desc": "مقدمة في الكائنات، الفئات، والمفاهيم الأساسية."},
+    {"id": 15, "title": "الفئات والكائنات", "title_en": "Classes & Objects", "icon": "📦", "status": "locked", "color": "#FFB020", "desc": "البناء، التهيئة، والدوال داخل الفئة."},
+    {"id": 16, "title": "التغليف والوراثة", "title_en": "Encapsulation & Inheritance", "icon": "🛡️", "status": "locked", "color": "#FF536B", "desc": "private, protected, public، وتمرير الخصائص."},
+    {"id": 17, "title": "تعدد الأشكال والتجريد", "title_en": "Polymorphism & Abstraction", "icon": "🎭", "status": "locked", "color": "#35E6A5", "desc": "virtual functions, abstract classes, والواجهات."},
+    {"id": 18, "title": "معالجة الاستثناءات", "title_en": "Exception Handling", "icon": "🚨", "status": "locked", "color": "#438BFF", "desc": "try, catch, throw، وكيفية التعامل مع الأخطاء."},
+    {"id": 19, "title": "التعامل مع الملفات", "title_en": "File Handling", "icon": "📁", "status": "locked", "color": "#9B72FF", "desc": "قراءة وكتابة الملفات، وحفظ البيانات بشكل دائم."},
+    {"id": 20, "title": "القوالب (Templates)", "title_en": "Templates", "icon": "🧩", "status": "locked", "color": "#FFB020", "desc": "Generic Programming، وكتابة كود يعمل مع أي نوع بيانات."},
+    {"id": 21, "title": "المكتبة القياسية (STL)", "title_en": "Standard Template Library", "icon": "🧰", "status": "locked", "color": "#FF536B", "desc": "vector, map, set, والمكررات (Iterators)."},
+    {"id": 22, "title": "هياكل البيانات والخوارزميات", "title_en": "Data Structures & Algorithms", "icon": "🧮", "status": "locked", "color": "#35E6A5", "desc": "البحث، الترتيب، وتحليل التعقيد الزمني."}
+  ]
+}

@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}CODEFORGE | {{ lesson.title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .inline-code { direction: ltr !important; display: inline-block; unicode-bidi: embed; background: #0d1117; color: var(--ai-cyan); font-family: 'Fira Code', monospace; padding: 2px 8px; border-radius: 4px; border: 1px solid #30363d; margin: 2px 0; text-align: left; font-size: 0.95em; }
+    .code-block { display: block; padding: 15px; margin: 10px 0; background: #0d1117; border-radius: 8px; border-right: 3px solid #FFB020; direction: ltr; text-align: left; font-family: monospace; color: #c9d1d9; white-space: pre-wrap; }
+    
+    /* تصميم لوحة التشخيص */
+    .diagnosis-card { border: 2px solid #FF536B; background: rgba(255, 83, 107, 0.05); padding: 25px; border-radius: 12px; margin-top: 20px; box-shadow: 0 0 30px rgba(255,83,107,0.1); }
+    .error-badge { background: #FF536B; color: #fff; padding: 5px 15px; border-radius: 20px; display: inline-block; font-size: 0.9rem; font-weight: bold; margin-bottom: 15px; }
+    .retest-card { border: 2px solid var(--ai-cyan); background: rgba(56, 232, 255, 0.05); padding: 20px; border-radius: 12px; margin-top: 20px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto; padding: 20px;">
+    
+    <div style="text-align: center; margin-bottom: 30px;">
+        <h1 style="color: #FF536B; font-size: 2.2rem; text-shadow: 0 0 15px rgba(255,83,107,0.4);">🩺 {{ lesson.title }}</h1>
+        <p style="color: var(--text-secondary); margin-top: 10px;">{{ lesson.description }}</p>
+    </div>
+
+    <!-- بطاقة السؤال الأولى -->
+    <div class="ai-card" id="main-question-card" style="padding: 30px; border-color: #FF536B;">
+        <h3 style="color: #fff; font-size: 1.2rem; line-height: 1.8; margin-bottom: 20px;" id="q-text"></h3>
+        
+        <div id="q-options" style="display: flex; flex-direction: column; gap: 10px;"></div>
+        
+        <!-- لوحة التشخيص (تظهر عند الخطأ) -->
+        <div id="diagnosis-panel" style="display: none;"></div>
+    </div>
+
+</div>
+
+<script>
+    const lessonData = {{ lesson | tojson | safe }};
+    const q = lessonData.questions[0];
+    
+    // دالة تنسيق الكود
+    function formatText(text) {
+        let formatted = text.replace(/\n/g, '<br>');
+        formatted = formatted.replace(/`([^`]+)`/g, '<code class="inline-code" dir="ltr">$1</code>');
+        return formatted;
+    }
+
+    // دالة تنسيق الكود المتعدد الأسطر
+    function formatCodeBlock(text) {
+        return text.replace(/`([^`]+)`/g, '<div class="code-block" dir="ltr">$1</div>');
+    }
+
+    function loadMainQuestion() {
+        // عرض نص السؤال
+        document.getElementById('q-text').innerHTML = formatText(q.text).replace(/(int age = 25;.*?})/s, match => `<div class="code-block" dir="ltr">${match}</div>`);
+
+        const optionsContainer = document.getElementById('q-options');
+        optionsContainer.innerHTML = '';
+        
+        q.options.forEach((opt, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'btn-ai';
+            btn.style.cssText = 'text-align: right; text-transform: none; font-size: 1.05rem; padding: 15px; border-color: rgba(255,255,255,0.1); color: #fff; width: 100%; font-family: var(--font-ar);';
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(index, btn, optionsContainer);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selected, btn, container) {
+        Array.from(container.children).forEach(b => b.disabled = true);
+
+        if (selected === q.correct) {
+            btn.style.borderColor = 'var(--ai-green)';
+            btn.style.color = 'var(--ai-green)';
+            btn.style.background = 'rgba(53, 230, 165, 0.1)';
+            
+            // إذا كانت الإجابة صحيحة، نعرض رسالة تهنئة
+            document.getElementById('diagnosis-panel').style.display = 'block';
+            document.getElementById('diagnosis-panel').innerHTML = `
+                <div style="text-align: center; padding: 20px;">
+                    <h3 style="color: var(--ai-green); margin-bottom: 10px;">✅ أحسنت! إجابة صحيحة.</h3>
+                    <p style="color: var(--text-secondary);">لقد فهمت الفكرة بشكل سليم.</p>
+                    <a href="/library" class="btn-ai" style="border-color: var(--ai-green); color: var(--ai-green); margin-top: 15px;">العودة للمكتبة</a>
+                </div>
+            `;
+        } else {
+            // إجابة خاطئة -> تشغيل نظام التشخيص
+            btn.style.borderColor = '#FF536B';
+            btn.style.color = '#FF536B';
+            btn.style.background = 'rgba(255, 83, 107, 0.1)';
+            
+            const diagnosis = q.diagnosis[selected];
+            showDiagnosis(diagnosis);
+        }
+    }
+
+    function showDiagnosis(d) {
+        // إرسال تقرير الخطأ إلى قاعدة البيانات (محاكاة)
+        fetch('/api/log_error', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({error_type: d.error_type})
+        });
+
+        const panel = document.getElementById('diagnosis-panel');
+        panel.style.display = 'block';
+        
+        panel.innerHTML = `
+            <div class="diagnosis-card">
+                <div class="error-badge">🚨 تشخيص: ${d.error_type}</div>
+                <p style="color: #fff; font-size: 1.1rem; margin-bottom: 15px;"><strong>سبب الخطأ:</strong> ${d.cause}</p>
+                <p style="color: var(--text-secondary); line-height: 1.7; margin-bottom: 20px;"><strong>الشرح الموجه:</strong> ${d.explanation}</p>
+                
+                <h4 style="color: var(--ai-cyan); margin-bottom: 10px;">💡 مثال جديد للتوضيح:</h4>
+                <div class="code-block">${d.new_example}</div>
+                
+                <div class="retest-card" id="retest-area">
+                    <h4 style="color: var(--ai-cyan); margin-bottom: 10px;">📝 سؤال بديل (Retest):</h4>
+                    <p style="color: #fff; margin-bottom: 15px;">${d.retest.text}</p>
+                    <div id="retest-options" style="display: flex; flex-direction: column; gap: 10px;"></div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 20px;">
+                    <button onclick="location.reload()" class="btn-ai" style="border-color: var(--text-secondary); color: var(--text-secondary);">🔄 إعادة المحاولة من البداية</button>
+                </div>
+            </div>
+        `;
+
+        // عرض خيارات السؤال البديل
+        const retestOptions = document.getElementById('retest-options');
+        d.retest.options.forEach((opt, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'btn-ai';
+            btn.style.cssText = 'text-align: right; text-transform: none; font-size: 1.05rem; padding: 12px; border-color: rgba(56,232,255,0.3); color: #fff; width: 100%; font-family: var(--font-ar);';
+            btn.innerText = opt;
+            btn.onclick = () => checkRetest(index, btn, d.retest.correct, retestOptions);
+            retestOptions.appendChild(btn);
+        });
+    }
+
+    function checkRetest(selected, btn, correct, container) {
+        Array.from(container.children).forEach(b => b.disabled = true);
+
+        if (selected === correct) {
+            btn.style.borderColor = 'var(--ai-green)';
+            btn.style.color = 'var(--ai-green)';
+            btn.style.background = 'rgba(53, 230, 165, 0.1)';
+            
+            // إضافة رسالة نجاح داخل الكارت
+            const successMsg = document.createElement('div');
+            successMsg.style = "margin-top: 15px; text-align: center; color: var(--ai-green); font-weight: bold;";
+            successMsg.innerText = "✅ رائع! لقد أثبتت أنك فهمت المفهوم الآن.";
+            container.parentElement.appendChild(successMsg);
+        } else {
+            btn.style.borderColor = '#FF536B';
+            btn.style.color = '#FF536B';
+            btn.style.background = 'rgba(255, 83, 107, 0.1)';
+            container.children[correct].style.borderColor = 'var(--ai-green)';
+            container.children[correct].style.color = 'var(--ai-green)';
+            
+            const errorMsg = document.createElement('div');
+            errorMsg.style = "margin-top: 15px; text-align: center; color: #FF536B;";
+            errorMsg.innerText = "❌ لا بأس، راجع المثال الجديد وحاول مرة أخرى لاحقاً.";
+            container.parentElement.appendChild(errorMsg);
+        }
+    }
+
+    loadMainQuestion();
+</script>
+{% endblock %}

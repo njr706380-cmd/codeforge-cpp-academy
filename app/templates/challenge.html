@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ ch.title }} — CODEFORGE{% endblock %}
+{% block content %}
+{% set can_run, why = exec_state(g.user) %}
+<p class="crumbs"><a href="{{ url_for('learn.lesson', stage_no=stage_no, lesson_no=lesson_no) }}">← العودة إلى الدرس</a></p>
+<h1 class="page-title">تحدٍّ: {{ ch.title }}</h1>
+{% if passed_before %}<div class="alert alert-success">اجتزت هذا التحدي سابقاً ✓</div>{% endif %}
+
+<section class="card">
+  <p>{{ spec.prompt }}</p>
+  <p class="muted">مثال:</p>
+  {% if example.stdin %}<pre class="code" dir="ltr">Input:
+{{ example.stdin }}</pre>{% endif %}
+  <pre class="code out" dir="ltr">{{ example.expected }}</pre>
+  <p class="muted small">يُقيَّم الحل بترجمة كودك وتشغيله فعلياً ومقارنة ناتجه، وقد تُضاف اختبارات مخفية.</p>
+</section>
+
+{% if not can_run %}
+<div class="alert alert-info">{{ why }} يمكنك الكتابة، لكن التجربة والتسليم غير متاحين الآن.</div>
+{% endif %}
+
+<div class="pg" data-csrf="{{ csrf_token() }}" data-draft-key="cf-ch-{{ g.user.id }}-{{ ch.id }}"
+     data-submit-url="{{ url_for('challenges.submit', cid=ch.id) }}">
+  <div class="pg-toolbar">
+    <button id="try-btn" class="btn" type="button">▶ تجربة</button>
+    <button id="submit-btn" class="btn btn-primary" type="button">✓ تسليم للتقييم</button>
+    <button id="reset-btn" class="btn" type="button">الكود الأولي</button>
+  </div>
+  <div id="editor" class="editor-host" dir="ltr"></div>
+  <textarea id="fallback" class="editor-fallback" dir="ltr" spellcheck="false"
+            autocapitalize="none" autocomplete="off" hidden></textarea>
+  <label class="stdin-label">مدخلات للتجربة (stdin)
+    <textarea id="stdin" class="stdin-box" dir="ltr" rows="2" spellcheck="false">{{ example.stdin }}</textarea>
+  </label>
+  <div class="output-box">
+    <div class="output-head"><strong>ناتج التجربة</strong> <span id="status" class="muted"></span></div>
+    <pre id="output" class="code" dir="ltr">اضغط «تجربة» لرؤية الناتج.</pre>
+  </div>
+  <div class="output-box">
+    <div class="output-head"><strong>نتيجة التقييم</strong></div>
+    <pre id="result" class="code" dir="ltr">اضغط «تسليم للتقييم» عندما تنتهي.</pre>
+  </div>
+</div>
+
+<script type="application/json" id="starter-data">{{ spec.starter|tojson }}</script>
+<script src="{{ url_for('static', filename='vendor/editor.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/challenge.js') }}" defer></script>
+{% endblock %}

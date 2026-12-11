@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %}CODEFORGE | {{ lesson.title }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; height: calc(100vh - 120px);">
+    
+    <div style="text-align: center; margin-bottom: 20px;">
+        <h1 style="color: var(--ai-cyan); font-size: 2rem; text-shadow: 0 0 15px rgba(56,232,255,0.4);">🤖 المدرس الذكي</h1>
+        <p style="color: var(--text-secondary);">وحدة التعلم التفاعلي: {{ lesson.title }}</p>
+    </div>
+
+    <!-- صندوق المحادثة -->
+    <div class="ai-card" style="flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; background: rgba(11, 18, 36, 0.8); border: 1px solid rgba(56, 232, 255, 0.2); border-radius: 16px; box-shadow: inset 0 0 30px rgba(0,0,0,0.5);" id="chat-box">
+        <!-- الرسائل ستظهر هنا -->
+    </div>
+
+</div>
+
+<style>
+    /* تنسيق فقاعات الدردشة (RTL) */
+    .chat-row { display: flex; align-items: flex-end; gap: 12px; width: 100%; animation: fadeIn 0.4s ease; flex-direction: row; /* AI on right */ }
+    .chat-row.user { flex-direction: row-reverse; /* User on left */ }
+    
+    .avatar { width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+    .avatar.ai { background: rgba(56, 232, 255, 0.1); border: 1px solid var(--ai-cyan); box-shadow: 0 0 10px rgba(56, 232, 255, 0.3); }
+    .avatar.user { background: rgba(67, 139, 255, 0.1); border: 1px solid var(--electric-blue); }
+
+    .bubble { max-width: 80%; padding: 16px 20px; border-radius: 12px; line-height: 1.7; font-size: 1.05rem; position: relative; }
+    .bubble.ai { background: rgba(18, 31, 54, 0.9); border-right: 3px solid var(--ai-cyan); color: #fff; border-radius: 12px 0 12px 12px; }
+    .bubble.user { background: rgba(67, 139, 255, 0.15); border-left: 3px solid var(--electric-blue); color: #fff; border-radius: 0 12px 12px 12px; }
+
+    /* لوحة السؤال الهندسية */
+    .question-panel {
+        background: linear-gradient(135deg, rgba(155, 114, 255, 0.1), rgba(18, 31, 54, 0.9));
+        border: 1px solid var(--neural-purple);
+        padding: 20px;
+        border-radius: 8px;
+        margin-top: 10px;
+        position: relative;
+        clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
+        box-shadow: 0 0 20px rgba(155, 114, 255, 0.15);
+    }
+    .question-panel h4 { color: var(--neural-purple); margin-bottom: 10px; font-size: 1.1rem; }
+    .question-panel p { color: #fff; font-size: 1.1rem; margin: 0; line-height: 1.6; }
+
+    /* تشخيص الصعوبة */
+    .diagnosis-panel {
+        background: rgba(255, 176, 32, 0.1) !important;
+        border: 1px solid #FFB020 !important;
+        border-right: 3px solid #FFB020 !important;
+        box-shadow: 0 0 15px rgba(255, 176, 32, 0.2) !important;
+    }
+
+    /* بطاقات الإجابات */
+    .options-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 15px; width: 100%; }
+    .option-card {
+        background: rgba(7, 11, 22, 0.8); border: 1px solid rgba(56, 232, 255, 0.3);
+        padding: 16px; border-radius: 8px; color: #fff; font-family: var(--font-ar);
+        font-size: 1.05rem; font-weight: bold; cursor: pointer; transition: all 0.3s ease;
+        text-align: right; display: flex; justify-content: space-between; align-items: center;
+    }
+    .option-card::after { content: '←'; color: var(--ai-cyan); opacity: 0.5; transition: 0.3s; }
+    .option-card:hover { background: rgba(56, 232, 255, 0.1); border-color: var(--ai-cyan); box-shadow: 0 0 15px rgba(56, 232, 255, 0.2); transform: translateX(-5px); }
+    
+    .code-box { direction: ltr; text-align: left; background: #0d1117; padding: 15px; border-radius: 8px; font-family: monospace; color: #c9d1d9; margin-top: 15px; border: 1px solid #30363d; overflow-x: auto; white-space: pre; width: 100%; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+
+<script>
+    const lessonData = {{ lesson | tojson | safe }};
+    const chatBox = document.getElementById('chat-box');
+    let isProcessing = false; // لمنع الضغط المتكرر
+
+    function scrollToBottom() { chatBox.scrollTop = chatBox.scrollHeight; }
+
+    function addMessage(sender, content, isQuestion = false, isDiagnosis = false) {
+        const row = document.createElement('div');
+        row.className = `chat-row ${sender}`;
+        
+        const avatar = document.createElement('div');
+        avatar.className = `avatar ${sender}`;
+        avatar.innerText = sender === 'ai' ? '🤖' : '👨‍💻';
+
+        const bubble = document.createElement('div');
+        bubble.className = `bubble ${sender}`;
+        
+        if (isDiagnosis) {
+            bubble.classList.add('diagnosis-panel');
+            // إزالة رموز المارك داون من النص التشخيصي
+            content = content.replace(/\*\*/g, '');
+        }
+
+        if (isQuestion) {
+            bubble.innerHTML = `<div class="question-panel"><h4>سؤال تفاعلي</h4><p>${content.replace(/\n/g, '<br>').replace(/`([^`]+)`/g, '<code>$1</code>')}</p></div>`;
+        } else {
+            bubble.innerHTML = content.replace(/\n/g, '<br>').replace(/`([^`]+)`/g, '<code>$1</code>');
+        }
+
+        row.appendChild(avatar);
+        row.appendChild(bubble);
+        chatBox.appendChild(row);
+        scrollToBottom();
+    }
+
+    function renderStep(stepId) {
+        const step = lessonData.steps[stepId];
+        if (!step) return;
+
+        const isDiag = step.message.includes('🔍');
+        
+        // عرض رسالة المدرس
+        addMessage('ai', step.message, !!step.options, isDiag);
+
+        // عرض الكود إن وجد
+        if (step.code) {
+            const codeRow = document.createElement('div');
+            codeRow.className = 'chat-row ai';
+            codeRow.style.width = '100%';
+            codeRow.innerHTML = `<div class="code-box">${step.code}</div>`;
+            chatBox.appendChild(codeRow);
+            scrollToBottom();
+        }
+
+        // عرض الخيارات
+        if (step.options) {
+            const optionsRow = document.createElement('div');
+            optionsRow.className = 'chat-row ai';
+            optionsRow.style.width = '100%';
+            optionsRow.style.paddingRight = '55px'; // إزاحة الأزرار لتحاذي الفقاعة
+            
+            const grid = document.createElement('div');
+            grid.className = 'options-grid';
+            
+            step.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-card';
+                btn.innerText = option;
+                btn.onclick = () => handleAnswer(step, index, option);
+                grid.appendChild(btn);
+            });
+            
+            optionsRow.appendChild(grid);
+            chatBox.appendChild(optionsRow);
+            scrollToBottom();
+        } 
+        // نهاية الدرس
+        else if (step.is_end) {
+            const endRow = document.createElement('div');
+            endRow.className = 'chat-row ai';
+            endRow.style.paddingRight = '55px';
+            endRow.innerHTML = `<a href="/library" class="btn-ai" style="text-align: center; width: 200px;">العودة للمكتبة</a>`;
+            chatBox.appendChild(endRow);
+            scrollToBottom();
+        }
+        // زر متابعة
+        else if (step.next) {
+            const nextRow = document.createElement('div');
+            nextRow.className = 'chat-row user'; // يظهر كأن المستخدم يضغط
+            nextRow.innerHTML = `<button class="option-card" style="width: 200px; justify-content: center;" onclick="handleNext('${step.next}', 'متابعة...')">متابعة الدرس</button>`;
+            chatBox.appendChild(nextRow);
+            scrollToBottom();
+        }
+    }
+
+    function handleAnswer(step, selectedIndex, optionText) {
+        if (isProcessing) return;
+        isProcessing = true;
+
+        // إزالة بطاقات الخيارات
+        const grids = document.querySelectorAll('.options-grid');
+        grids.forEach(g => g.parentElement.remove());
+        
+        // عرض إجابة المستخدم
+        addMessage('user', optionText);
+        
+        setTimeout(() => {
+            if (selectedIndex === step.correct_index) {
+                // إجابة صحيحة
+                renderStep(step.success);
+            } else {
+                // إجابة خاطئة (محرك التعلم التكيفي)
+                if (step.error_routes && step.error_routes[selectedIndex.toString()]) {
+                    renderStep(step.error_routes[selectedIndex.toString()]);
+                } else {
+                    renderStep(step.error || "2_retry"); // fallback
+                }
+            }
+            isProcessing = false;
+        }, 800); // تأخير ليشعر الطالب أن المدرس يحلل
+    }
+
+    function handleNext(nextId, text) {
+        // إزالة زر المتابعة
+        const lastRow = chatBox.lastElementChild;
+        if (lastRow.innerText.includes('متابعة')) lastRow.remove();
+        
+        addMessage('user', text);
+        setTimeout(() => renderStep(nextId), 500);
+    }
+
+    // بدء الدرس تلقائياً
+    window.onload = () => renderStep("1");
+</script>
+{% endblock %}

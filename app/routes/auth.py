@@ -8,9 +8,9 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from app.db import db_session, utcnow
+from app.core.database import db_session, utcnow
 from app.models import User
-from app.security import LoginLimiter, safe_next, verify_csrf
+from app.core.security import LoginLimiter, safe_next, verify_csrf
 from app.services.settings import registration_open
 
 bp = Blueprint("auth", __name__)

@@ -1,18 +1,114 @@
-{% extends "base.html" %}{% block content %}
-<a href="{{ url_for('main.learning_path') }}" class="back-link text-cyan">← العودة للمسار</a>
-<div class="glass-panel lesson-container">
-    <h1 class="text-cyan">{{ lesson.title_ar }}</h1>
-    <h2 class="text-pink">{{ lesson.title_en }}</h2>
-    <hr class="divider">
-    <div class="lesson-content">{{ lesson.content | safe }}</div>
-    <div class="lesson-footer">
-        {% if not is_completed %}
-        <form method="POST" action="{{ url_for('main.complete_lesson', lesson_id=lesson.id) }}">
-            <button type="submit" class="btn btn-primary w-100">إتمام الدرس والانتقال</button>
-        </form>
-        {% else %}
-        <div class="alert alert-success">🎉 لقد أكملت هذا الدرس!</div>
-        {% endif %}
+{% extends "base.html" %}
+{% block title %}CODEFORGE | {{ lesson.title_ar }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/theme/dracula.min.css">
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 20px;">
+    <h1 style="font-size: 1.8rem; color: var(--ai-cyan);">🧪 {{ lesson.title_ar }}</h1>
+    <p style="color: var(--text-secondary);">المستوى الأول: أساسيات البرمجة</p>
+</div>
+
+<!-- التبويبات -->
+<div class="tabs-container">
+    <button class="tab-btn active" onclick="openTab('theory')">📖 الشرح والتفاعل</button>
+    <button class="tab-btn" onclick="openTab('code')">💻 مختبر الكود</button>
+</div>
+
+<!-- 1. تبويب الشرح -->
+<div id="theory" class="tab-content active">
+    <div class="ai-card" style="min-height: 400px; display: flex; flex-direction: column;">
+        <div id="chat-messages" style="flex: 1; overflow-y: auto; margin-bottom: 20px;">
+            <div class="msg-ai" id="initial-msg">{{ tutor_message | safe }}</div>
+        </div>
+        <div id="options-container">
+            {{ options_html | safe }}
+        </div>
     </div>
 </div>
+
+<!-- 2. تبويب الكود -->
+<div id="code" class="tab-content">
+    <div class="ai-card" style="padding: 0; overflow: hidden; background: #1e1e1e;">
+        <div style="padding: 10px 15px; background: #2d2d2d; display: flex; justify-content: space-between; align-items: center; color: #ccc;">
+            <span>main.cpp</span>
+            <button class="btn-run" onclick="runCode()" style="background: #35E6A5; color: #000; border: none; padding: 6px 15px; border-radius: 4px; cursor: pointer; font-weight: bold;">▶ تشغيل الكود</button>
+        </div>
+        <textarea id="code-editor">#include <iostream>
+using namespace std;
+
+int main() {
+    // اكتب أول برنامج لك هنا
+    cout << "Hello, Codeforge!" << endl;
+    return 0;
+}</textarea>
+        <div class="terminal" id="terminal" style="height: 120px; background: #000; color: #35E6A5; padding: 15px; font-family: monospace; direction: ltr; text-align: left; overflow-y: auto;">جاهز للتشغيل...</div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/clike/clike.min.js"></script>
+<script>
+    // إعداد محرر الكود
+    var editor = CodeMirror.fromTextArea(document.getElementById("code-editor"), { 
+        lineNumbers: true, 
+        mode: "text/x-c++src", 
+        theme: "dracula", 
+        indentUnit: 4
+    });
+
+    const lessonId = {{ lesson.id }};
+    let currentStep = {{ current_step }};
+    const chatMessages = document.getElementById('chat-messages');
+    const optionsContainer = document.getElementById('options-container');
+
+    // التبديل بين التبويبات
+    function openTab(tabName) {
+        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(tabName).classList.add('active');
+        event.target.classList.add('active');
+        // إعادة تحجيم المحرر عند فتح التبويب
+        if(tabName === 'code') { setTimeout(() => editor.refresh(), 10); }
+    }
+
+    // إرسال الإجابة
+    async function sendAnswer(answerIndex, btnElement) {
+        chatMessages.innerHTML += `<div style="text-align: left; margin: 10px 0; color: #438BFF; font-weight: bold;">إجابتك: ${btnElement.innerText}</div>`;
+        optionsContainer.innerHTML = '<div style="text-align:center; color:var(--ai-cyan);">جاري التحقق...</div>';
+        
+        try {
+            const res = await fetch(`/lesson/${lessonId}/chat`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({step: currentStep, answer: answerIndex})
+            });
+            const data = await res.json();
+            
+            chatMessages.innerHTML += `<div class="msg-ai">${data.reply}</div>`;
+            currentStep = data.next_step;
+            optionsContainer.innerHTML = data.options_html;
+            
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        } catch (e) {
+            optionsContainer.innerHTML = '<div style="color:red;">خطأ في الاتصال.</div>';
+        }
+    }
+
+    // تشغيل الكود
+    async function runCode() {
+        const code = editor.getValue();
+        const terminal = document.getElementById('terminal');
+        terminal.innerText = "جاري التجميع والتنفيذ...";
+        try {
+            const res = await fetch('/run_code', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({code: code}) });
+            const data = await res.json();
+            terminal.innerText = data.output;
+            terminal.style.color = data.type === 'error' ? '#FF536B' : '#35E6A5';
+        } catch (e) { terminal.innerText = "خطأ في الاتصال بالسيرفر."; }
+    }
+</script>
 {% endblock %}

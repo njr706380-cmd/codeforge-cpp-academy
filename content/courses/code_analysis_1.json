@@ -1,0 +1,73 @@
+{
+  "title": "مختبر تحليل الكود: المتغيرات والطباعة",
+  "code_lines": [
+    {
+      "line": 1,
+      "code": "#include <iostream>",
+      "explanation": "توجيه للمترجم لإضافة مكتبة الإدخال والإخراج. بدون هذا السطر، الحاسوب لن يعرف معنى كلمة cout.",
+      "keyword": "#include",
+      "symbol": "<>"
+    },
+    {
+      "line": 2,
+      "code": "using namespace std;",
+      "explanation": "يخبر المترجم أننا نستخدم مساحة الأسماء القياسية. يمنعنا من كتابة std:: قبل كل أمر مثل std::cout.",
+      "keyword": "using, namespace, std",
+      "symbol": ";"
+    },
+    {
+      "line": 3,
+      "code": "int main() {",
+      "explanation": "نقطة البداية للبرنامج. int تعني أن الدالة ستعيد رقماً صحيحاً. القوس { يبدأ كتلة الكود.",
+      "keyword": "int, main",
+      "symbol": "(), {"
+    },
+    {
+      "line": 4,
+      "code": "    int age = 20;",
+      "explanation": "إنشاء متغير اسمه age من نوع int (رقم صحيح)، وإعطاؤه القيمة الابتدائية 20.",
+      "keyword": "int",
+      "symbol": "=, ;"
+    },
+    {
+      "line": 5,
+      "code": "    age = 25;",
+      "explanation": "تغيير قيمة المتغير age من 20 إلى 25. القيمة القديمة تُمسح وتُستبدل.",
+      "keyword": "age",
+      "symbol": "=, ;"
+    },
+    {
+      "line": 6,
+      "code": "    cout << age << endl;",
+      "explanation": "طباعة قيمة المتغير age على الشاشة، ثم إنزال سطر جديد (end line).",
+      "keyword": "cout, endl",
+      "symbol": "<<, ;"
+    },
+    {
+      "line": 7,
+      "code": "    return 0;",
+      "explanation": "إخبار نظام التشغيل بأن البرنامج انتهى بنجاح. أي رقم غير الصفر يعني وجود خطأ.",
+      "keyword": "return",
+      "symbol": "0, ;"
+    },
+    {
+      "line": 8,
+      "code": "}",
+      "explanation": "إغلاق كتلة الدالة main.",
+      "keyword": "",
+      "symbol": "}"
+    }
+  ],
+  "comparison": {
+    "correct": "int age = 20;\nage = 25;\ncout << age;",
+    "incorrect": "int age == 20;\nage = 25;\ncout < age;",
+    "error_reason": "استخدام == بدلاً من = في التعريف (== للمقارنة وليس للإسناد). واستخدام < بدلاً من << في الطباعة.",
+    "expected_output": "25"
+  },
+  "trace_table": [
+    { "step": 1, "instruction": "int age = 20;", "var_before": "-", "var_after": "20", "output": "-" },
+    { "step": 2, "instruction": "age = 25;", "var_before": "20", "var_after": "25", "output": "-" },
+    { "step": 3, "instruction": "cout << age;", "var_before": "25", "var_after": "25", "output": "25" },
+    { "step": 4, "instruction": "return 0;", "var_before": "25", "var_after": "25", "output": "البرنامج انتهى" }
+  ]
+}

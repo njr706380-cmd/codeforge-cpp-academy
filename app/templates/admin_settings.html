@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}إعدادات المنصة — CODEFORGE{% endblock %}
+{% block content %}
+<h1 class="page-title">إعدادات المنصة</h1>
+<section class="form-card">
+  <form method="post" action="{{ url_for('admin.settings') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="reg_form" value="1">
+    <label>نسبة النجاح في الاختبارات (من 1 إلى 100)
+      <input name="pass_percent" value="{{ pass_percent }}" inputmode="numeric" dir="ltr" required>
+    </label>
+    <label class="opt"><input type="checkbox" name="allow_registration" value="1" {{ 'checked' if reg_open }}>
+      <span>السماح بتسجيل حسابات جديدة</span></label>
+    <button class="btn btn-primary" type="submit">حفظ</button>
+  </form>
+</section>
+<section class="card">
+  <h2>حالة تشغيل الأكواد</h2>
+  <ul class="status-list">
+    <li>الوضع الحالي: <strong dir="ltr">{{ exec_mode }}</strong></li>
+    <li>فحص العزل (proot): {{ 'ناجح ✓' if sandbox_ok else 'غير ناجح أو لم يُنفَّذ' }}</li>
+    {% if marker and sandbox_ok %}<li class="muted" dir="ltr">verified_at: {{ marker.get('verified_at', '?') }}</li>{% endif %}
+  </ul>
+  <p class="muted small">لتغيير الوضع أوقف الخادم وشغّله بالأمر: bash start.sh</p>
+</section>
+{% endblock %}

@@ -2,7 +2,7 @@
 from sqlalchemy import desc, func, select
 from sqlalchemy.exc import IntegrityError
 
-from app.db import db_session, utcnow
+from app.core.database import db_session, utcnow
 from app.models import (Achievement, CodingSubmission, Lesson, LessonProgress, Quiz,
                         QuizAttempt, Stage)
 
@@ -31,7 +31,7 @@ def build_overview(user_id):
     A stage is finished when all its lessons are completed AND its quiz
     (if it has one) has been passed. The next stage opens only then.
     """
-    stages = db_session.scalars(select(Stage).order_by(Stage.number)).all()
+    stages = db_session.scalars(select(Stage).order_by(Stage.order)).all()
     lessons = db_session.scalars(
         select(Lesson).order_by(Lesson.stage_id, Lesson.number)).all()
     by_stage = {}
@@ -113,7 +113,7 @@ def build_overview(user_id):
     last_lesson, quizzes_passed, achievements, challenges_passed = None, 0, [], 0
     if user_id:
         row = db_session.execute(
-            select(Lesson, Stage.number, LessonProgress.completed_at)
+            select(Lesson, Stage.order, LessonProgress.completed_at)
             .join(LessonProgress, LessonProgress.lesson_id == Lesson.id)
             .join(Stage, Stage.id == Lesson.stage_id)
             .where(LessonProgress.user_id == user_id)

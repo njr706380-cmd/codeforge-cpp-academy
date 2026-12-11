@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}CODEFORGE | موسوعة C++{% endblock %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: 0 auto; padding: 20px;">
+    
+    <div style="text-align: center; margin-bottom: 40px;">
+        <h1 style="color: #9B72FF; font-size: 2.5rem; text-shadow: 0 0 15px rgba(155,114,255,0.4);">📖 موسوعة C++</h1>
+        <p style="color: var(--text-secondary); margin-top: 10px;">القاموس الشامل لكل تفاصيل اللغة.</p>
+    </div>
+
+    <input type="text" id="searchBox" placeholder="ابحث عن مصطلح..." style="width: 100%; padding: 15px; background: #121F36; border: 1px solid #9B72FF; border-radius: 12px; color: #fff; font-size: 1.1rem; margin-bottom: 30px; outline: none;">
+
+    <div id="content">
+        {% for cat in categories %}
+        <div class="category-block" style="margin-bottom: 40px;">
+            <h2 style="color: #38E8FF; border-bottom: 1px solid rgba(56,232,255,0.2); padding-bottom: 10px; margin-bottom: 20px;">
+                {{ cat['icon'] }} {{ cat['title'] }}
+            </h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                
+                {# هنا استخدمنا القوسين المربعين cat['items'] لتجنب الخطأ السابق #}
+                {% for item in cat['items'] %}
+                <div class="term-card" style="background: rgba(18,31,54,0.8); border-right: 3px solid #9B72FF; border-radius: 8px; padding: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <span style="color: #fff; font-family: monospace; font-size: 1.2rem;">{{ item['term'] }}</span>
+                        <span style="background: rgba(155,114,255,0.2); color: #9B72FF; padding: 3px 8px; border-radius: 12px; font-size: 0.75rem; border: 1px solid #9B72FF;">{{ item['type'] }}</span>
+                    </div>
+                    <p style="color: var(--text-secondary); font-size: 0.95rem; margin: 0; line-height: 1.6;">{{ item['desc'] }}</p>
+                </div>
+                {% endfor %}
+                
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    document.getElementById('searchBox').addEventListener('keyup', function() {
+        let filter = this.value.toLowerCase();
+        let cards = document.querySelectorAll('.term-card');
+        
+        cards.forEach(card => {
+            let text = card.textContent.toLowerCase();
+            card.style.display = text.includes(filter) ? 'block' : 'none';
+        });
+    });
+</script>
+{% endblock %}

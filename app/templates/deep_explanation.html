@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}CODEFORGE | {{ lesson.title }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto; padding-bottom: 50px; padding-left: 10px; padding-right: 10px;">
+    
+    <div style="text-align: center; margin-bottom: 40px;">
+        <h1 style="color: var(--ai-cyan); font-size: 2rem; text-shadow: 0 0 15px rgba(56,232,255,0.4);">🧠 {{ lesson.title }}</h1>
+        <p style="color: var(--text-secondary); margin-top: 10px;">{{ lesson.intro }}</p>
+    </div>
+
+    <!-- سيتم إدخال البطاقات هنا بواسطة الجافاسكريبت -->
+    <div id="steps-container" style="display: flex; flex-direction: column;"></div>
+
+    <div style="text-align: center; margin-top: 40px;">
+        <a href="/library" class="btn-ai" style="border-color: var(--ai-green); color: var(--ai-green); font-size: 1.1rem;">إنهاء الشرح والعودة للمكتبة</a>
+    </div>
+</div>
+
+<script>
+    const lessonData = {{ lesson | tojson | safe }};
+    const container = document.getElementById('steps-container');
+
+    // دالة ذكية لتحويل النص وتنسيق الأكواد بدون أن تنقلب
+    function formatText(text) {
+        // استبدال الأسطر الجديدة بـ <br>
+        let formatted = text.replace(/\n/g, '<br>');
+        // تحويل الكود المحصور بين ` ` إلى وسم <code> مع فرض الاتجاه الإنجليزي
+        formatted = formatted.replace(/`([^`]+)`/g, '<code>$1</code>');
+        return formatted;
+    }
+
+    lessonData.steps.forEach((step, index) => {
+        const row = document.createElement('div');
+        row.className = 'step-container';
+        row.style.opacity = '0';
+        row.style.animation = `slideIn 0.5s ease forwards`;
+        row.style.animationDelay = `${index * 0.1}s`;
+
+        row.innerHTML = `
+            <div style="width: 50px; height: 50px; flex-shrink: 0; border-radius: 50%; background: #121F36; border: 2px solid var(--ai-cyan); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; box-shadow: 0 0 15px rgba(56, 232, 255, 0.4); margin-top: 10px;">
+                ${step.icon}
+            </div>
+            <div class="step-card">
+                <h3 style="color: var(--ai-cyan); margin-bottom: 12px; font-size: 1.2rem;">${step.title}</h3>
+                <div style="color: #E2E8F0; line-height: 1.8; font-size: 1.05rem;">
+                    ${formatText(step.content)}
+                </div>
+            </div>
+        `;
+        container.appendChild(row);
+    });
+</script>
+
+<style>
+    @keyframes slideIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}التسجيل مغلق — CODEFORGE{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1 class="hero-title">التسجيل مغلق</h1>
+  <p class="hero-text">إنشاء الحسابات الجديدة متوقف حالياً. إن كان لديك حساب فسجّل الدخول.</p>
+  <a class="btn btn-primary" href="{{ url_for('auth.login') }}">تسجيل الدخول</a>
+</section>
+{% endblock %}

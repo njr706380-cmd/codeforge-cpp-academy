@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}نتيجة الاختبار — CODEFORGE{% endblock %}
+{% block content %}
+<h1 class="page-title">نتيجة الاختبار</h1>
+<section class="card result-head {{ 'is-pass' if passed else 'is-fail' }}">
+  <p class="score">{{ percent }}%</p>
+  <p>{{ correct }} إجابات صحيحة من {{ total }} — المطلوب {{ threshold }}%</p>
+  {% if passed %}
+    <p><strong>مبروك! اجتزت الاختبار ✓</strong></p>
+  {% else %}
+    <p><strong>لم تنجح هذه المرة.</strong> راجع الشرح أدناه ثم أعد المحاولة. تقدمك محفوظ.</p>
+  {% endif %}
+</section>
+
+{% for r in results %}
+<article class="q-card {{ 'is-ok' if r.ok else 'is-bad' }}">
+  <p class="q-prompt"><strong>{{ loop.index }}.</strong> {{ r.prompt }} {{ '✓' if r.ok else '✗' }}</p>
+  {% if r.code %}<pre class="code" dir="ltr"><code>{{ r.code }}</code></pre>{% endif %}
+  <p>إجابتك:
+    {% if r.chosen is none %}<span class="muted">لم تجب</span>
+    {% else %}<span dir="auto">{{ r.options[r.chosen] }}</span>{% endif %}</p>
+  {% if not r.ok %}<p>الإجابة الصحيحة: <strong dir="auto">{{ r.options[r.correct] }}</strong></p>{% endif %}
+  <p class="muted">{{ r.explanation }}</p>
+</article>
+{% endfor %}
+
+<div class="lesson-nav">
+  {% if passed %}
+    {% if next_stage %}
+      <a class="btn btn-primary" href="{{ url_for('learn.stage', number=next_stage.stage.number) }}">المرحلة التالية ←</a>
+    {% else %}
+      <a class="btn btn-primary" href="{{ url_for('learn.dashboard') }}">لوحة التعلم</a>
+    {% endif %}
+  {% else %}
+    <a class="btn btn-primary" href="{{ url_for('learn.quiz', stage_no=s.stage.number) }}">إعادة المحاولة</a>
+    <a class="btn" href="{{ url_for('learn.stage', number=s.stage.number) }}">مراجعة الدروس</a>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}مسار التعلم — CODEFORGE{% endblock %}
+{% block content %}
+{% set labels = {'open': 'متاحة', 'completed': 'مكتملة ✓', 'locked': '🔒 مقفلة', 'soon': 'قريباً'} %}
+<h1 class="page-title">مسار التعلم <span class="sub" dir="ltr">Learning Path</span></h1>
+<p class="muted">تُفتح كل مرحلة بعد إكمال المرحلة التي قبلها.</p>
+<div class="stage-grid">
+  {% for s in ov.stages %}
+  <div class="stage-card is-{{ s.status }}">
+    <span class="stage-num" dir="ltr">{{ '%02d'|format(s.stage.number) }}</span>
+    <div class="stage-ar">{{ s.stage.title_ar }}</div>
+    <div class="stage-en" dir="ltr">{{ s.stage.title_en }}</div>
+    <div class="stage-meta">
+      <span class="badge badge-{{ s.status }}">{{ labels[s.status] }}</span>
+      {% if s.total %}<span class="muted">{{ s.done_count }}/{{ s.total }} دروس</span>{% endif %}
+    </div>
+    {% if s.status in ('open', 'completed') %}
+      <a class="stage-link" href="{{ url_for('learn.stage', number=s.stage.number) }}">دخول المرحلة ←</a>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

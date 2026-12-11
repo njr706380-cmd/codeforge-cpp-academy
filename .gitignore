@@ -1,10 +1,9 @@
-.venv/
 __pycache__/
 *.pyc
-instance/
-*.db
-*.sqlite3
+*.pyo
 .env
-tmp/
-docs/old/
-node_modules/
+*.db
+*.sqlite
+*.sqlite3
+venv/
+.venv/

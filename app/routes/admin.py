@@ -4,7 +4,7 @@ from flask import (Blueprint, abort, current_app, flash, g, redirect,
                    render_template, request, url_for)
 
 from app.routes.auth import login_required
-from app.security import is_admin
+from app.core.security import is_admin
 from app.services.execution import load_marker, sandbox_verified
 from app.services.settings import (get_pass_percent, registration_open,
                                    set_pass_percent, set_registration_open)

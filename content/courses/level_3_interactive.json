@@ -1,0 +1,81 @@
+{
+  "title": "المتغيرات وأنواع البيانات",
+  "intro": "مرحباً بك! في هذا الدرس سنتعلم كيف يخزن الحاسوب البيانات.",
+  "steps": {
+    "1": {
+      "message": "تخيل أن لديك **صناديق** في ذاكرتك. كل صندوق له **اسم**، وتضع بداخله **شيئاً**.\nفي C++، نسمي هذا الصندوق **متغيراً (Variable)**.",
+      "next": "2"
+    },
+    "2": {
+      "message": "السؤال الأول:\nإذا أردنا إنشاء متغير اسمه `age` ونضع فيه القيمة `20`، أي نوع بيانات نستخدم؟\n\n`____ age = 20;`",
+      "options": [
+        "`string` لأن العمر كلمة",
+        "`int` لأنه رقم صحيح",
+        "`float` لأنه قد يكون 20.5"
+      ],
+      "correct_index": 1,
+      "success": "3",
+      "error_routes": {
+        "0": "diag_conceptual",
+        "2": "diag_logical"
+      }
+    },
+    "diag_conceptual": {
+      "message": "🔍 **تشخيص الصعوبة:** يبدو أنك تخلط بين النصوص والأرقام.\nعمرك هو رقم، والكلمة `string` تُستخدم للكلمات مثل اسمك. لذلك نستخدم `int` (اختصار Integer) للأرقام الصحيحة.",
+      "next": "2_retry"
+    },
+    "diag_logical": {
+      "message": "🔍 **تشخيص الصعوبة:** أنت تفكر بشكل جيد (العمر قد يكون 20.5)، لكن في البرمجة نستخدم `float` إذا أردنا كسوراً، أما `int` فهو للأرقام الصحيحة فقط. وبما أننا كتبنا 20 بدون فاصلة، فهو `int`.",
+      "next": "2_retry"
+    },
+    "2_retry": {
+      "message": "دعنا نجرب مرة أخرى. ما هو النوع المناسب لـ `int age = 20;`؟",
+      "options": [
+        "`string`",
+        "`int`"
+      ],
+      "correct_index": 1,
+      "success": "3",
+      "error_routes": {
+        "0": "diag_conceptual_hard"
+      }
+    },
+    "diag_conceptual_hard": {
+      "message": "لا بأس! تذكر القاعدة الذهبية: `int` للأرقام الصحيحة (1, 2, 100). `string` للكلمات (\"Ali\", \"Hello\").",
+      "next": "3"
+    },
+    "3": {
+      "message": "ممتاز! الآن، كيف نطبع قيمة المتغير `age` على الشاشة؟",
+      "options": [
+        "`cout << age;`",
+        "`cin >> age;`",
+        "`print(age);`"
+      ],
+      "correct_index": 0,
+      "success": "4",
+      "error_routes": {
+        "1": "diag_command",
+        "2": "diag_command"
+      }
+    },
+    "diag_command": {
+      "message": "🔍 **تشخيص الصعوبة:** هناك خلط بين أوامر الإدخال والإخراج.\n`cout` (Character Output) للطباعة على الشاشة.\n`cin` (Character Input) لقراءة الأرقام من المستخدم.\n`print` غير موجودة في C++ (موجودة في بايثون).",
+      "next": "3_retry"
+    },
+    "3_retry": {
+      "message": "أعد المحاولة: ماذا نستخدم للطباعة على الشاشة؟",
+      "options": [
+        "`cout << age;`",
+        "`cin >> age;`"
+      ],
+      "correct_index": 0,
+      "success": "4",
+      "error_routes": {}
+    },
+    "4": {
+      "message": "عمل رائع! لقد فهمت المتغيرات. الآن دعنا نرى الكود كاملاً.",
+      "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    int age = 20;\n    string name = \"Ali\";\n    cout << \"My name is \" << name << \" and I am \" << age << \" years old.\";\n    return 0;\n}",
+      "is_end": true
+    }
+  }
+}

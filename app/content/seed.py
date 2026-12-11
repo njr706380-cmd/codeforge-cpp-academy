@@ -7,7 +7,7 @@ from app.content.challenges import CHALLENGES
 from app.content.curriculum import STAGES
 from app.content.lessons import LESSONS
 from app.content.quizzes import QUIZZES
-from app.db import db_session
+from app.core.database import db_session
 from app.models import (CodingChallenge, Course, Lesson, Quiz, QuizQuestion,
                         Stage)
 

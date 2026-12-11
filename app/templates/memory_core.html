@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block title %}CODEFORGE | نواة الذاكرة{% endblock %}
+
+{% block extra_css %}
+<style>
+    .inline-code { direction: ltr !important; display: inline-block; unicode-bidi: embed; background: #0d1117; color: var(--ai-cyan); font-family: 'Fira Code', monospace; padding: 2px 8px; border-radius: 4px; border: 1px solid #30363d; margin: 2px 0; text-align: left; font-size: 0.95em; }
+    
+    /* تصميم بطاقة الاسترجاع */
+    .memory-card { background: linear-gradient(145deg, #121F36, #0B1224); border: 2px solid #FFB020; border-radius: 16px; padding: 40px; text-align: center; box-shadow: 0 0 40px rgba(255,176,32,0.15); transition: 0.5s; }
+    .memory-card.correct { border-color: var(--ai-green); box-shadow: 0 0 40px rgba(53,230,165,0.2); }
+    .memory-card.wrong { border-color: #FF536B; box-shadow: 0 0 40px rgba(255,83,107,0.2); }
+    
+    .option-btn { background: #0d1117; border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 15px; border-radius: 8px; width: 100%; text-align: right; font-family: var(--font-ar); font-size: 1.05rem; margin-bottom: 10px; cursor: pointer; transition: 0.2s; }
+    .option-btn:hover { border-color: var(--ai-cyan); background: rgba(56,232,255,0.05); }
+    .option-btn.correct { border-color: var(--ai-green); background: rgba(53,230,165,0.1); }
+    .option-btn.wrong { border-color: #FF536B; background: rgba(255,83,107,0.1); }
+    
+    .reteach-box { background: rgba(255,176,32,0.1); border-right: 4px solid #FFB020; padding: 20px; border-radius: 8px; margin-top: 20px; text-align: right; display: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 700px; margin: 0 auto; padding: 20px;">
+    
+    <div style="text-align: center; margin-bottom: 30px;">
+        <h1 style="color: #FFB020; font-size: 2rem; text-shadow: 0 0 15px rgba(255,176,32,0.4);">🧠 نواة الذاكرة</h1>
+        <p style="color: var(--text-secondary);">{{ deck.deck_name }}</p>
+        <div style="margin-top: 15px; display: inline-block; background: rgba(255,255,255,0.1); padding: 5px 15px; border-radius: 20px; font-size: 0.9rem;">
+            البطاقات المتبقية اليوم: <strong id="cards-left" style="color: var(--ai-cyan);">0</strong>
+        </div>
+    </div>
+
+    <div class="memory-card" id="card-container" style="display: none;">
+        <p style="color: var(--ai-cyan); font-size: 0.9rem; font-weight: bold; margin-bottom: 10px;" id="card-concept">المفهوم</p>
+        <h3 style="color: #fff; font-size: 1.3rem; line-height: 1.6; margin-bottom: 30px;" id="card-question">السؤال...</h3>
+        
+        <div id="card-options" style="display: flex; flex-direction: column; gap: 10px;"></div>
+        
+        <div class="reteach-box" id="reteach-box">
+            <h4 style="color: #FFB020; margin-bottom: 10px;">💡 إعادة تقديم المفهوم (Re-teach):</h4>
+            <p style="color: #E2E8F0; line-height: 1.6;" id="reteach-text"></p>
+        </div>
+
+        <div style="margin-top: 30px; display: none;" id="next-container">
+            <p style="font-weight: bold; margin-bottom: 15px;" id="schedule-msg"></p>
+            <button class="btn-ai" onclick="nextCard()" style="border-color: var(--ai-cyan); color: var(--ai-cyan); width: 100%;">البطاقة التالية ←</button>
+        </div>
+    </div>
+
+    <!-- شاشة انتهاء المراجعة -->
+    <div id="finished-screen" style="display: none; text-align: center; padding: 40px;" class="ai-card">
+        <h1 style="font-size: 4rem; margin-bottom: 20px;">🎉</h1>
+        <h2 style="color: var(--ai-green); margin-bottom: 15px;">أحسنت! لقد أنهيت مراجعة اليوم.</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 20px;">لقد قمت بتثبيت هذه المفاهيم في ذاكرتك طويلة المدى. سيعيد النظام تذكيرك بها في المواعيد المحددة.</p>
+        <a href="/library" class="btn-ai" style="border-color: var(--ai-cyan); color: var(--ai-cyan);">العودة للمكتبة</a>
+    </div>
+
+</div>
+
+<script>
+    const deckData = {{ deck | tojson | safe }};
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    
+    // خوارزمية التكرار المتباعد (Spaced Repetition)
+    // نقوم بتخزين مواعيد المراجعة في LocalStorage
+    let queue = [];
+    let currentCard = null;
+
+    function initMemoryCore() {
+        const now = Date.now();
+        queue = [];
+        
+        // التحقق من البطاقات المستحقة للمراجعة
+        deckData.cards.forEach(card => {
+            const cardState = JSON.parse(localStorage.getItem('sr_card_' + card.id));
+            if (!cardState) {
+                // بطاقة جديدة، نضيفها فوراً
+                queue.push(card);
+            } else if (cardState.nextReview <= now) {
+                // بطاقة مستحقة
+                queue.push(card);
+            }
+        });
+
+        document.getElementById('cards-left').innerText = queue.length;
+
+        if (queue.length > 0) {
+            document.getElementById('card-container').style.display = 'block';
+            loadNextCard();
+        } else {
+            document.getElementById('finished-screen').style.display = 'block';
+        }
+    }
+
+    function formatText(text) {
+        return text.replace(/\n/g, '<br>').replace(/`([^`]+)`/g, '<code class="inline-code" dir="ltr">$1</code>');
+    }
+
+    function loadNextCard() {
+        if (queue.length === 0) {
+            document.getElementById('card-container').style.display = 'none';
+            document.getElementById('finished-screen').style.display = 'block';
+            return;
+        }
+
+        currentCard = queue.shift();
+        document.getElementById('cards-left').innerText = queue.length;
+
+        const cardBox = document.getElementById('card-container');
+        cardBox.className = 'memory-card';
+        
+        document.getElementById('card-concept').innerText = currentCard.concept;
+        document.getElementById('card-question').innerHTML = formatText(currentCard.question);
+        
+        document.getElementById('reteach-box').style.display = 'none';
+        document.getElementById('next-container').style.display = 'none';
+
+        const optionsContainer = document.getElementById('card-options');
+        optionsContainer.innerHTML = '';
+        
+        currentCard.options.forEach((opt, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerHTML = formatText(opt);
+            btn.onclick = () => checkMemory(btn, index === currentCard.correct);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function checkMemory(btn, isCorrect) {
+        // تعطيل الأزرار
+        Array.from(document.getElementById('card-options').children).forEach(b => b.disabled = true);
+
+        const cardBox = document.getElementById('card-container');
+        const nextContainer = document.getElementById('next-container');
+        const scheduleMsg = document.getElementById('schedule-msg');
+
+        if (isCorrect) {
+            btn.classList.add('correct');
+            cardBox.classList.add('correct');
+            
+            // خوارزمية بسيطة: إذا صح، نراجع بعد 3 أيام
+            const nextDate = Date.now() + (3 * 24 * 60 * 60 * 1000);
+            saveCardState(currentCard.id, nextDate);
+            
+            scheduleMsg.innerHTML = `✅ إجابة صحيحة! <br><span style="color:var(--text-secondary); font-size:0.9rem;">سنراجعك في هذا المفهوم بعد 3 أيام.</span>`;
+            scheduleMsg.style.color = 'var(--ai-green)';
+        } else {
+            btn.classList.add('wrong');
+            cardBox.classList.add('wrong');
+            
+            // إظهار الإجابة الصحيحة
+            const correctIndex = currentCard.correct;
+            document.getElementById('card-options').children[correctIndex].classList.add('correct');
+            
+            // إظهار إعادة التقديم
+            document.getElementById('reteach-text').innerHTML = formatText(currentCard.reteach);
+            document.getElementById('reteach-box').style.display = 'block';
+            
+            // خوارزمية: إذا أخطأ، نراجع غداً
+            const nextDate = Date.now() + (1 * 24 * 60 * 60 * 1000);
+            saveCardState(currentCard.id, nextDate);
+            
+            scheduleMsg.innerHTML = `❌ إجابة خاطئة. <br><span style="color:var(--text-secondary); font-size:0.9rem;">تمت إعادة شرح المفهوم لك. سنراجعك غداً لتثبيته.</span>`;
+            scheduleMsg.style.color = '#FF536B';
+        }
+
+        nextContainer.style.display = 'block';
+    }
+
+    function saveCardState(cardId, nextReviewTimestamp) {
+        localStorage.setItem('sr_card_' + cardId, JSON.stringify({
+            nextReview: nextReviewTimestamp
+        }));
+    }
+
+    function nextCard() {
+        loadNextCard();
+    }
+
+    // بدء التشغيل
+    initMemoryCore();
+</script>
+{% endblock %}

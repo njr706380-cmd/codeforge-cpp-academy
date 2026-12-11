@@ -4,4 +4,5 @@ from config import Config
 app = create_app()
 
 if __name__ == "__main__":
-    app.run(host=Config.HOST, port=Config.PORT, debug=False)
+    # تشغيل وضع التصحيح لعرض الأخطاء بالتفصيل
+    app.run(host="0.0.0.0", port=5000, debug=True)

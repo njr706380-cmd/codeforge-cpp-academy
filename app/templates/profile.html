@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}CODEFORGE | Profile{% endblock %}
+{% block content %}
+<div style="text-align: center; margin-bottom: 30px;">
+    <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--tech-navy); border: 2px solid var(--neon-cyan); display: flex; align-items: center; justify-content: center; font-size: 2.5rem; margin: 0 auto 15px;">
+        👤
+    </div>
+    <h1 style="color: #fff; font-size: 1.8rem; margin-bottom: 5px;">{{ user.username }}</h1>
+    <p style="color: var(--text-secondary); font-size: 0.9rem;">طالب في أكاديمية C++</p>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px;">
+    <div class="hologram-panel" style="padding: 15px; text-align: center;">
+        <div style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 5px;">الدروس المكتملة</div>
+        <div style="color: var(--neon-cyan); font-size: 1.5rem; font-weight: 800; font-family: var(--font-code);">{{ profile.completed_lessons }} / 31</div>
+    </div>
+    <div class="hologram-panel" style="padding: 15px; text-align: center;">
+        <div style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 5px;">الامتحانات المنجزة</div>
+        <div style="color: var(--ai-violet); font-size: 1.5rem; font-weight: 800; font-family: var(--font-code);">2</div>
+    </div>
+</div>
+
+<div class="hologram-panel" style="padding: 20px; margin-bottom: 25px;">
+    <h3 style="color: #fff; font-size: 1.1rem; margin-bottom: 15px;">إحصائيات التعلم</h3>
+    <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+        <span style="color: var(--text-secondary);">مستوى الكود:</span>
+        <span style="color: var(--success-green); font-weight: bold;">{{ profile.code_level }}%</span>
+    </div>
+    <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+        <span style="color: var(--text-secondary);">الاستقلالية:</span>
+        <span style="color: var(--neon-cyan); font-weight: bold;">{{ profile.independence_level }}%</span>
+    </div>
+    <div style="display: flex; justify-content: space-between;">
+        <span style="color: var(--text-secondary);">آخر نشاط:</span>
+        <span style="color: #fff;">منذ دقيقة</span>
+    </div>
+</div>
+
+<div style="text-align: center;">
+    <button onclick="resetWelcome()" class="btn-neon" style="padding: 10px 20px; font-size: 0.9rem; border-color: var(--text-secondary); color: var(--text-secondary);">🔄 إعادة عرض شاشة الترحيب</button>
+</div>
+
+<script>
+    function resetWelcome() {
+        localStorage.removeItem('cf_visited');
+        window.location.href = '/';
+    }
+</script>
+{% endblock %}

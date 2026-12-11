@@ -1,0 +1,9 @@
+ * Serving Flask app 'app'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5000
+Press CTRL+C to quit
+127.0.0.1 - - [09/Dec/2026 22:53:38] "GET /healthz HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 22:53:38] "GET /static/vendor/editor.js HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 22:53:38] "GET /static/js/playground.js HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 22:53:38] "GET /playground HTTP/1.1" 302 -

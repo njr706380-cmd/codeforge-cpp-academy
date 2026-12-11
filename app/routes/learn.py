@@ -4,7 +4,7 @@ from flask import (Blueprint, abort, flash, g, redirect, render_template,
                    request, url_for)
 from sqlalchemy import select
 
-from app.db import db_session, utcnow
+from app.core.database import db_session, utcnow
 from app.models import CodingChallenge, QuizAttempt, QuizQuestion
 from app.routes.auth import login_required
 from app.services.achievements import check_achievements

@@ -5,7 +5,7 @@ from flask import (Blueprint, abort, current_app, flash, g, jsonify, redirect,
 from sqlalchemy import select
 
 from app.content.challenges import CHALLENGE_INDEX
-from app.db import db_session
+from app.core.database import db_session
 from app.models import CodingChallenge, CodingSubmission, Lesson, Stage
 from app.routes.auth import login_required
 from app.services.achievements import check_achievements

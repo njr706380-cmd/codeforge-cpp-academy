@@ -1,0 +1,50 @@
+{
+  "title": "المسار التدريجي: إتقان طباعة النصوص",
+  "description": "في هذا المسار، سنتعلم كيف نطبع النصوص خطوة بخطوة، حتى تصبح قادراً على كتابة الكود بنفسك بالكامل.",
+  "stages": [
+    {
+      "id": 1,
+      "type": "I_DO",
+      "title": "1. أنا أفعل (I Do)",
+      "desc": "شاهد كيف أكتب الكود بالكامل. لا تفعل شيئاً، فقط اقرأ وحاول الفهم. اضغط تشغيل لترى النتيجة.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << \"Hello World!\";\n    return 0;\n}",
+      "readOnly": true
+    },
+    {
+      "id": 2,
+      "type": "WE_DO",
+      "title": "2. نحن نفعل (We Do)",
+      "desc": "لنقم بتغيير النص معاً. قم بتغيير الكلمة بين علامات التنصيص إلى كلمة Codeforge، ثم اضغط تشغيل.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << \"Hello World!\";\n    return 0;\n}",
+      "readOnly": false,
+      "check_string": "Codeforge"
+    },
+    {
+      "id": 3,
+      "type": "YOU_COMPLETE",
+      "title": "3. أنت تكمل (You Complete)",
+      "desc": "هناك جزء ناقص. استبدل الكلمة المفقودة لطباعة رقمك المفضل (مثلاً 7).",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    ____ << \"7\";\n    return 0;\n}",
+      "readOnly": false,
+      "check_string": "7"
+    },
+    {
+      "id": 4,
+      "type": "YOU_DO",
+      "title": "4. أنت تفعل (You Do)",
+      "desc": "أنت الآن جاهز! اكتب برنامجاً كاملاً يطبع جملة: I am a C++ Programmer",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    // اكتب الكود هنا\n\n    return 0;\n}",
+      "readOnly": false,
+      "check_string": "I am a C++ Programmer"
+    },
+    {
+      "id": 5,
+      "type": "YOU_CREATE",
+      "title": "5. أنت تبدع (You Create)",
+      "desc": "التحدي الأكبر: اكتب برنامجاً كاملاً يطبع اسمك وعمرك على سطرين منفصلين، باستخدام endl.",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    // اكتب كودك هنا\n\n    return 0;\n}",
+      "readOnly": false,
+      "check_string": "endl"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}CODEFORGE | {{ exam.title }}{% endblock %}
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto; padding: 20px;">
+    <div style="margin-bottom: 20px;">
+        <a href="/exams" style="color: var(--text-secondary); text-decoration: none;">← العودة للامتحانات</a>
+    </div>
+
+    <div class="hologram-panel" style="border: 2px solid #FFB020; padding: 30px; margin-bottom: 20px; background: rgba(255,176,32,0.05);">
+        <h2 style="color: #FFB020; margin-bottom: 15px; direction: ltr; text-align: left;">{{ exam.question_en }}</h2>
+        <p style="color: var(--text-secondary); font-size: 0.95rem;"><strong>تلميح:</strong> {{ exam.hint_ar }}</p>
+    </div>
+
+    <div class="hologram-panel" style="padding: 0; background: #0d1117; border: 1px solid #30363d;">
+        <div style="padding: 10px 15px; background: #161b22; border-bottom: 1px solid #30363d; display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: #8b949e; font-family: monospace;">main.cpp</span>
+            <button id="run-btn" onclick="runExamCode()" style="background: #35E6A5; color: #000; border: none; padding: 8px 20px; border-radius: 4px; cursor: pointer; font-weight: bold;">▶ Run</button>
+        </div>
+        
+        <textarea id="code-editor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" style="width: 100%; height: 300px; background: #0d1117; color: #c9d1d9; font-family: 'Fira Code', monospace; font-size: 15px; padding: 15px; border: none; outline: none; resize: none; line-height: 1.5; direction: ltr; text-align: left;">{{ exam.initial_code }}</textarea>
+        
+        <div id="result-area" style="display: none; padding: 15px; border-top: 1px solid #30363d; font-family: var(--font-ar); font-weight: bold; text-align: center; font-size: 1.1rem;"></div>
+    </div>
+</div>
+
+<script>
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    
+    async function runExamCode() {
+        document.activeElement.blur();
+        const code = document.getElementById('code-editor').value;
+        const resultArea = document.getElementById('result-area');
+        const btn = document.getElementById('run-btn');
+        
+        resultArea.style.display = 'block';
+        resultArea.style.background = 'rgba(0,0,0,0.5)';
+        resultArea.style.color = '#FFB020';
+        resultArea.innerText = "جاري التصحيح...";
+        btn.disabled = true;
+
+        try {
+            const res = await fetch('/api/evaluate_exam', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+                body: JSON.stringify({ 
+                    code: code,
+                    expected: "{{ exam.expected_output }}"
+                })
+            });
+            const data = await res.json();
+            
+            if (data.success) {
+                resultArea.style.color = '#35E6A5';
+                resultArea.style.background = 'rgba(53, 230, 165, 0.1)';
+                resultArea.innerText = data.message;
+            } else {
+                resultArea.style.color = '#FF536B';
+                resultArea.style.background = 'rgba(255, 83, 107, 0.1)';
+                resultArea.innerText = data.message;
+            }
+        } catch (e) {
+            resultArea.style.color = '#FF536B';
+            resultArea.innerText = "خطأ في الاتصال بالسيرفر.";
+        } finally {
+            btn.disabled = false;
+        }
+    }
+</script>
+{% endblock %}

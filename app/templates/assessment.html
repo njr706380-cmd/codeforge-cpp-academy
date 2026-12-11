@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block title %}CODEFORGE | {{ lesson.title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .inline-code { direction: ltr !important; display: inline-block; unicode-bidi: embed; background: #0d1117; color: var(--ai-cyan); font-family: 'Fira Code', monospace; padding: 2px 8px; border-radius: 4px; border: 1px solid #30363d; margin: 2px 0; text-align: left; font-size: 0.95em; }
+    .code-area { width: 100%; height: 200px; background: #0d1117; color: #c9d1d9; font-family: 'Fira Code', monospace; font-size: 15px; padding: 15px; border: 1px solid #30363d; border-radius: 8px; direction: ltr; text-align: left; resize: none; outline: none; line-height: 1.5; }
+    .progress-bar-bg { width: 100%; height: 10px; background: rgba(255,255,255,0.1); border-radius: 5px; margin-bottom: 20px; overflow: hidden; }
+    .progress-bar-fill { height: 100%; background: var(--ai-cyan); width: 0%; transition: 0.3s; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto; padding: 20px;">
+    
+    <!-- الشاشة الرئيسية (الأسئلة) -->
+    <div id="quiz-screen">
+        <div style="text-align: center; margin-bottom: 20px;">
+            <h1 style="color: #FFB020; font-size: 2rem;">🏅 {{ lesson.title }}</h1>
+            <p style="color: var(--text-secondary);">{{ lesson.description }}</p>
+        </div>
+
+        <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progress-bar"></div>
+        </div>
+        <p style="text-align: center; color: var(--ai-cyan); margin-bottom: 20px; font-weight: bold;" id="section-title">جاري التحميل...</p>
+
+        <div class="ai-card" id="question-container" style="padding: 30px; border-color: #FFB020; min-height: 250px; display: flex; flex-direction: column; justify-content: space-between;">
+            <!-- سيتم حقن الأسئلة هنا -->
+        </div>
+    </div>
+
+    <!-- شاشة النتائج -->
+    <div id="results-screen" style="display: none;">
+        <div class="ai-card" style="padding: 40px; border-color: var(--ai-green); text-align: center;">
+            <h1 style="font-size: 4rem; margin-bottom: 10px;" id="res-icon">🏆</h1>
+            <h2 style="color: #fff; margin-bottom: 20px;" id="res-title">جاري التقييم...</h2>
+            <h1 style="font-size: 3rem; color: var(--ai-cyan); margin-bottom: 10px;" id="res-score">0 / 100</h1>
+            
+            <div style="background: rgba(0,0,0,0.3); padding: 20px; border-radius: 12px; margin-top: 30px; text-align: right;" id="res-breakdown"></div>
+            
+            <div id="res-warning" style="display: none; margin-top: 20px; padding: 15px; background: rgba(255,83,107,0.1); border-right: 4px solid #FF536B; color: #FF536B; font-weight: bold; border-radius: 8px;"></div>
+
+            <div style="margin-top: 30px;">
+                <a href="/library" class="btn-ai" style="border-color: var(--ai-cyan); color: var(--ai-cyan);">العودة للمكتبة</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const lessonData = {{ lesson | tojson | safe }};
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    
+    let flatQuestions = [];
+    // تسطيح الأسئلة لسهولة العرض
+    lessonData.sections.forEach(sec => {
+        sec.questions.forEach(q => {
+            q.section_name = sec.name;
+            q.section_id = sec.id;
+            flatQuestions.push(q);
+        });
+    });
+
+    let currentIndex = 0;
+    let userScores = { theory: 0, commands: 0, analysis: 0, prediction: 0, debugging: 0, coding: 0 };
+
+    function formatText(text) {
+        return text.replace(/\n/g, '<br>').replace(/`([^`]+)`/g, '<code class="inline-code" dir="ltr">$1</code>');
+    }
+
+    function loadQuestion() {
+        if (currentIndex >= flatQuestions.length) {
+            calculateResults();
+            return;
+        }
+
+        const q = flatQuestions[currentIndex];
+        const container = document.getElementById('question-container');
+        
+        // تحديث شريط التقدم
+        const progress = (currentIndex / flatQuestions.length) * 100;
+        document.getElementById('progress-bar').style.width = progress + '%';
+        document.getElementById('section-title').innerText = q.section_name;
+
+        container.innerHTML = `<h3 style="color: #fff; font-size: 1.2rem; line-height: 1.8; margin-bottom: 20px;">${formatText(q.text)}</h3><div id="q-body"></div>`;
+        const body = document.getElementById('q-body');
+
+        if (q.type === 'mcq') {
+            q.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-ai';
+                btn.style.cssText = 'text-align: right; text-transform: none; font-size: 1rem; padding: 12px; border-color: rgba(255,255,255,0.1); color: #fff; width: 100%; margin-bottom: 10px; font-family: var(--font-ar);';
+                btn.innerHTML = formatText(opt);
+                btn.onclick = () => {
+                    if (i === q.correct) userScores[q.section_id] += q.points;
+                    currentIndex++;
+                    loadQuestion();
+                };
+                body.appendChild(btn);
+            });
+        } else if (q.type === 'code') {
+            body.innerHTML = `<textarea id="assessment-code" class="code-area" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+                              <button class="btn-ai" onclick="submitCodeQuestion()" style="border-color: var(--ai-green); color: var(--ai-green); width: 100%; margin-top: 15px;">إرسال الكود وتقييمه</button>
+                              <div id="code-result" style="margin-top: 15px; font-weight: bold; text-align: center;"></div>`;
+        }
+    }
+
+    async function submitCodeQuestion() {
+        const q = flatQuestions[currentIndex];
+        const code = document.getElementById('assessment-code').value;
+        const resDiv = document.getElementById('code-result');
+        
+        resDiv.innerHTML = "جاري التجميع والتقييم...";
+        resDiv.style.color = "var(--ai-cyan)";
+
+        try {
+            const res = await fetch('/api/evaluate_code', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+                body: JSON.stringify({ code: code, expected: q.expected_output })
+            });
+            const data = await res.json();
+            
+            if (data.success) {
+                resDiv.innerHTML = "✅ إجابة صحيحة! الكود يطابق المطلوب.";
+                resDiv.style.color = "var(--ai-green)";
+                userScores[q.section_id] += q.points;
+            } else {
+                resDiv.innerHTML = `❌ الكود غير صحيح.<br>الناتج كان: <span style="color:red">${data.output}</span>`;
+                resDiv.style.color = "#FF536B";
+            }
+            
+            // الانتقال بعد ثانيتين
+            setTimeout(() => {
+                currentIndex++;
+                loadQuestion();
+            }, 2000);
+
+        } catch (e) {
+            resDiv.innerHTML = "خطأ في الاتصال.";
+            resDiv.style.color = "#FF536B";
+        }
+    }
+
+    function calculateResults() {
+        document.getElementById('quiz-screen').style.display = 'none';
+        document.getElementById('results-screen').style.display = 'block';
+
+        let total = 0;
+        let breakdownHTML = '';
+        
+        const sectionWeights = { theory: 20, commands: 15, analysis: 15, prediction: 15, debugging: 15, coding: 20 };
+
+        for (const [key, val] of Object.entries(userScores)) {
+            total += val;
+            const max = sectionWeights[key];
+            let color = val === max ? 'var(--ai-green)' : (val > 0 ? 'var(--ai-cyan)' : '#FF536B');
+            breakdownHTML += `<div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                <span style="color: #E2E8F0;">${key.toUpperCase()}</span>
+                <strong style="color: ${color};">${val} / ${max}</strong>
+            </div>`;
+        }
+        document.getElementById('res-breakdown').innerHTML = breakdownHTML;
+        document.getElementById('res-score').innerText = total + " / 100";
+
+        // تحديد مستوى الإتقان
+        let title = "";
+        if (total < 60) title = "يحتاج إلى إعادة تأسيس";
+        else if (total < 75) title = "فهم أولي يحتاج إلى تعزيز";
+        else if (total < 85) title = "فهم جيد مع وجود فجوات";
+        else if (total < 95) title = "إتقان جيد جداً";
+        else title = "إتقان مرتفع";
+
+        document.getElementById('res-title').innerText = title;
+        
+        // شرط النجاح: يجب أن يحصل على 10/20 على الأقل في الكود
+        if (userScores.coding < 10) {
+            document.getElementById('res-title').innerText = "❌ لم تجتز التقييم العملي";
+            document.getElementById('res-title').style.color = "#FF536B";
+            document.getElementById('res-warning').style.display = 'block';
+            document.getElementById('res-warning').innerText = "تنبيه: أداؤك النظري لا يعوض ضعفك في كتابة الكود. يجب أن تحصل على 10/20 على الأقل في قسم الكود لتجاوز هذا المستوى.";
+        } else if (total >= 85) {
+             document.getElementById('res-icon').innerText = "🏆";
+             document.getElementById('res-title').style.color = "var(--ai-green)";
+        }
+    }
+
+    loadQuestion();
+</script>
+{% endblock %}

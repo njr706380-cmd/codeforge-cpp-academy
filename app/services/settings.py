@@ -1,7 +1,7 @@
 """Platform settings stored in the database (fall back to config defaults)."""
 from flask import current_app
 
-from app.db import db_session
+from app.core.database import db_session
 from app.models import Setting
 
 PASS_KEY = "pass_percent"

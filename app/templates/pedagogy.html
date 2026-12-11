@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}CODEFORGE | دستور التعلم{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto; padding: 20px;">
+    
+    <div style="text-align: center; margin-bottom: 40px;">
+        <h1 style="color: var(--ai-green); font-size: 2.5rem; text-shadow: 0 0 15px rgba(53,230,165,0.4);">📜 دستور CODEFORGE</h1>
+        <p style="color: var(--text-secondary); margin-top: 10px;">القواعد الإلزامية التي تحكم سلوك المدرس الذكي لضمان إتقانك الحقيقي.</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;" class="responsive-grid">
+        {% set rules = [
+            ("🚫 لا افتراض مسبق", "لن أفترض أنك تفهم مصطلحاً لم ندرسه معاً."),
+            ("🧩 تبسيط المفاهيم", "لن أستخدم معلومة متقدمة لتفسير مفهوم تأسيسي."),
+            ("🚦 بوابة الإتقان", "لن أنتقل لموضوع جديد بمجرد انتهاء المحتوى، بل بعد إتقانك."),
+            ("🤫 حظر الحل المباشر", "لن أكشف الإجابة قبل أن تمنحني محاولة تفكير جدية."),
+            ("🔄 تغيير زاوية الشرح", "إذا أخطأت، لن أكرر نفس السؤال، بل سأشرح لك من زاوية أخرى."),
+            ("⚖️ تقييم صادق", "لن أقدم لك مديحاً غير حقيقي، النجاح يعني إتقاناً."),
+            ("🤝 الأخطاء فرصة", "لن أصفك بالفشل أبداً، الخطأ هو بداية التعلم."),
+            ("📖 تفصيل بلا حدود", "إذا طلبت شرحاً أعمق، سأبذل قصارى جهدي دون اختصار."),
+            ("🧠 فصل النظري عن العملي", "لن أخلط بين قواعد اللغة النظرية وبين التطبيق البرمجي."),
+            ("💻 كود يعمل دائماً", "لن أعرض لك كوداً غير قابل للتشغيل أو به أخطاء مقصودة غير مبررة."),
+            ("📚 صياغات حديثة", "لن أستخدم صياغات C++ قديمة دون توضيح الفرق."),
+            ("🎯 أسئلة في حدود الدرس", "لن أختبرك في شيء لم ندرسه."),
+            ("🤖 لا خلط للمترجمات", "سأوضح الفرق بين قواعد اللغة وسلوك المترجم (Compiler)."),
+            ("🐢 السرعة ليست الهدف", "عدد الدروس لا يهم، الإتقان هو المعيار الوحيد."),
+            ("🔒 الإتقان قبل التقدم", "لن أسمح لك بفتح درس جديد إذا لم تتقن الدرس الحالي.")
+        ] %}
+
+        {% for title, desc in rules %}
+        <div class="ai-card" style="border-right: 3px solid var(--ai-green); padding: 15px; background: rgba(53,230,165,0.05);">
+            <h4 style="color: var(--ai-green); margin-bottom: 8px; font-size: 1rem;">{{ title }}</h4>
+            <p style="color: #E2E8F0; font-size: 0.9rem; line-height: 1.6; margin: 0;">{{ desc }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+<style>
+    @media (max-width: 768px) { .responsive-grid { grid-template-columns: 1fr !important; } }
+</style>
+{% endblock %}

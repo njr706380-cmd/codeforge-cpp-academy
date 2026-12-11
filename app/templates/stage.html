@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ s.stage.title_ar }} — CODEFORGE{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{{ url_for('main.path') }}">مسار التعلم</a> ›</p>
+<h1 class="page-title">المرحلة {{ '%02d'|format(s.stage.number) }}: {{ s.stage.title_ar }}
+  <span class="sub" dir="ltr">{{ s.stage.title_en }}</span></h1>
+<progress class="bar" value="{{ s.done_count }}" max="{{ s.total }}"></progress>
+<p class="muted">{{ s.done_count }} من {{ s.total }} دروس مكتملة</p>
+
+<ol class="lesson-list">
+  {% for e in s.lessons %}
+  <li class="lesson-item {{ 'is-done' if e.done else ('is-open' if e.unlocked else 'is-locked') }}">
+    <span class="lesson-state">{% if e.done %}✓{% elif e.unlocked %}●{% else %}🔒{% endif %}</span>
+    <div class="lesson-info">
+      <div class="stage-ar">{{ e.lesson.title_ar }}</div>
+      <div class="stage-en" dir="ltr">{{ e.lesson.title_en }}</div>
+    </div>
+    {% if e.unlocked %}
+      <a class="btn" href="{{ url_for('learn.lesson', stage_no=s.stage.number, lesson_no=e.lesson.number) }}">
+        {{ 'مراجعة' if e.done else 'ابدأ' }}</a>
+    {% else %}
+      <span class="muted">مقفل</span>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ol>
+
+{% if s.quiz %}
+<h2 class="section-title">اختبار المرحلة</h2>
+<div class="lesson-item {{ 'is-done' if s.quiz.passed else ('is-open' if s.quiz.unlocked else 'is-locked') }}">
+  <span class="lesson-state">{% if s.quiz.passed %}✓{% elif s.quiz.unlocked %}●{% else %}🔒{% endif %}</span>
+  <div class="lesson-info">
+    <div class="stage-ar">{{ s.quiz.quiz.title }}</div>
+    <div class="muted">
+      {% if s.quiz.attempts %}أفضل نتيجة: {{ s.quiz.best }}% — المحاولات: {{ s.quiz.attempts }}
+      {% else %}لم تحاول بعد{% endif %}
+    </div>
+  </div>
+  {% if s.quiz.unlocked %}
+    <a class="btn" href="{{ url_for('learn.quiz', stage_no=s.stage.number) }}">{{ 'إعادة المحاولة' if s.quiz.attempts else 'ابدأ' }}</a>
+  {% else %}
+    <span class="muted">أكمل الدروس أولاً</span>
+  {% endif %}
+</div>
+<p class="muted">اجتياز الاختبار شرط لفتح المرحلة التالية.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,42 @@
+{
+  "categories": [
+    {
+      "id": "basics",
+      "title": "أساسيات اللغة (Basics)",
+      "icon": "🧱",
+      "items": [
+        {"term": "#include", "type": "Preprocessor", "desc": "توجيه للمترجم لإضافة مكتبة خارجية. مثال: `#include <iostream>`."},
+        {"term": "using namespace std;", "type": "Statement", "desc": "تسمح باستخدام مساحة الأسماء القياسية دون كتابة std:: قبل كل أمر."},
+        {"term": "int main()", "type": "Function", "desc": "نقطة البداية لكل برنامج C++. المترجم يبدأ التنفيذ من هنا."},
+        {"term": "return 0;", "type": "Statement", "desc": "تُنهي دالة main وتخبر نظام التشغيل أن البرنامج انتهى بنجاح."},
+        {"term": "// تعليق", "type": "Comment", "desc": "سطر يبدأ بـ // يتم تجاهله تماماً من قبل المترجم، يستخدم للتوضيح."}
+      ]
+    },
+    {
+      "id": "datatypes",
+      "title": "أنواع البيانات (Data Types)",
+      "icon": "📦",
+      "items": [
+        {"term": "int", "type": "Integer", "desc": "يخزن الأعداد الصحيحة (بدون كسور). مثال: 5, -10, 1000. حجمه عادة 4 بايت."},
+        {"term": "float", "type": "Floating Point", "desc": "يخزن الأعداد العشرية. مثال: 3.14, -0.5. حجمه 4 بايت."},
+        {"term": "double", "type": "Floating Point", "desc": "مثل float لكن بدقة أعلى (8 بايت) ويحمل كسوراً أكثر."},
+        {"term": "char", "type": "Character", "desc": "يخزن حرفاً واحداً بين علامات تنصيص مفردة. مثال: 'A', 'x'. حجمه 1 بايت."},
+        {"term": "bool", "type": "Boolean", "desc": "يخزن قيمتين فقط: true (1) أو false (0)."},
+        {"term": "string", "type": "Text", "desc": "يخزن النصوص (سلاسل الأحرف). يتطلب إضافة `#include <string>`."}
+      ]
+    },
+    {
+      "id": "operators",
+      "title": "المعاملات (Operators)",
+      "icon": "🧮",
+      "items": [
+        {"term": "=", "type": "Assignment", "desc": "الإسناد. يضع القيمة اليمنى داخل المتغير الأيسر. مثال: x = 5."},
+        {"term": "==", "type": "Comparison", "desc": "المقارنة. يسأل هل القيمة اليمنى تساوي اليسرى؟ يعيد true أو false."},
+        {"term": "<<", "type": "Insertion", "desc": "يُستخدم مع cout لتوجيه النص إلى الشاشة."},
+        {"term": ">>", "type": "Extraction", "desc": "يُستخدم مع cin لقراءة البيانات من لوحة المفاتيح وتخزينها في متغير."},
+        {"term": "&&", "type": "Logical AND", "desc": "يعني (و). تكون النتيجة true فقط إذا كان الشرطان صحيحين."},
+        {"term": "||", "type": "Logical OR", "desc": "يعني (أو). تكون النتيجة true إذا كان أحد الشرطين صحيحاً على الأقل."}
+      ]
+    }
+  ]
+}

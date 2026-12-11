@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}CODEFORGE | {{ project.title }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto; padding: 20px;">
+    
+    <div style="text-align: center; margin-bottom: 30px;">
+        <h1 style="color: #FFB020; font-size: 2rem; text-shadow: 0 0 15px rgba(255,176,32,0.4);">🏗️ {{ project.title }}</h1>
+        <p style="color: var(--text-secondary); margin-top: 10px;">{{ project.description }}</p>
+    </div>
+
+    <!-- خطوات المشروع -->
+    <div style="display: flex; flex-direction: column; gap: 15px; margin-bottom: 30px;">
+        {% for step in project.steps %}
+        <div class="ai-card" style="border-right: 4px solid #FFB020; padding: 20px;">
+            <h3 style="color: #FFB020; margin-bottom: 10px; display: flex; align-items: center; gap: 10px;">
+                <span>{{ step.icon }}</span> {{ step.title }}
+            </h3>
+            <p style="color: #E2E8F0; line-height: 1.7; white-space: pre-wrap;">{{ step.content }}</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- محرر الكود -->
+    <div class="ai-card" style="padding: 0; background: #0d1117; border: 1px solid #30363d;">
+        <div style="padding: 10px 15px; background: #161b22; border-bottom: 1px solid #30363d; display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: #8b949e; font-size: 0.9rem; direction: ltr;">main.cpp</span>
+            <button class="btn-ai" onclick="testCode()" style="border-color: var(--ai-green); color: var(--ai-green); padding: 8px 20px;">▶ تشغيل واختبار</button>
+        </div>
+        
+        <textarea id="code-editor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" style="width: 100%; height: 300px; background: #0d1117; color: #c9d1d9; font-family: 'Fira Code', monospace; font-size: 15px; padding: 15px; border: none; outline: none; resize: none; line-height: 1.5; direction: ltr; text-align: left;">{{ project.initial_code }}</textarea>
+        
+        <div style="padding: 10px 15px; background: #161b22; border-top: 1px solid #30363d;">
+            <p style="color: var(--text-secondary); font-size: 0.85rem; margin: 0;">مدخلات الاختبار (سيتم إدخالها تلقائياً): <span style="color: var(--ai-cyan); font-family: monospace;">{{ project.test_input }}</span></p>
+        </div>
+        
+        <div class="terminal" id="terminal" style="background: #000; color: #35E6A5; padding: 15px; font-family: monospace; min-height: 100px; direction: ltr; text-align: left; border-top: 1px solid #333; white-space: pre-wrap;">جاهز للاختبار...</div>
+    </div>
+
+</div>
+
+<script>
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    const projectData = {{ project | tojson | safe }};
+    const editor = document.getElementById('code-editor');
+    const terminal = document.getElementById('terminal');
+
+    async function testCode() {
+        document.activeElement.blur(); // إغلاق الكيبورد
+        const code = editor.value;
+        terminal.innerText = "جاري التجميع والاختبار...";
+        
+        try {
+            const res = await fetch('/api/test_project', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+                body: JSON.stringify({ code: code, input: projectData.test_input })
+            });
+            const data = await res.json();
+            
+            if (data.type === 'compile_error') {
+                terminal.innerText = data.output;
+                terminal.style.color = '#FF536B';
+            } else if (data.type === 'success') {
+                terminal.innerText = "الناتج:\n" + data.output;
+                
+                // التحقق مما إذا كان الناتج يحتوي على المتوقع
+                if (data.output.includes(projectData.expected_output)) {
+                    terminal.innerText += "\n\n✅ ممتاز! لقد نجحت في كتابة المشروع.";
+                    terminal.style.color = '#35E6A5';
+                } else {
+                    terminal.innerText += "\n\n⚠️ الناتج لا يطابق المتوقع. تأكد من طباعة الناتج بالشكل المطلوب.";
+                    terminal.style.color = '#FFB020';
+                }
+            } else {
+                terminal.innerText = "خطأ: " + data.output;
+                terminal.style.color = '#FF536B';
+            }
+        } catch (e) {
+            terminal.innerText = "خطأ في الاتصال بالسيرفر.";
+            terminal.style.color = '#FF536B';
+        }
+    }
+</script>
+{% endblock %}

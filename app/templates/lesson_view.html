@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}CODEFORGE | {{ lesson.title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+<style>
+    .lesson-content { font-size: 1.15rem; line-height: 1.9; color: #E2E8F0; font-family: var(--font-ar); }
+    .lesson-content h3 { color: var(--ai-cyan); margin-top: 30px; margin-bottom: 15px; font-size: 1.5rem; border-right: 4px solid var(--ai-cyan); padding-right: 15px; }
+    .lesson-content p { margin-bottom: 20px; color: #CBD5E1; }
+    .lesson-content code { background: rgba(56, 232, 255, 0.1); padding: 2px 6px; border-radius: 4px; color: var(--ai-cyan); font-family: monospace; direction: ltr; display: inline-block; }
+    .lesson-content strong { color: var(--neural-purple); }
+    .lesson-content ul { padding-right: 20px; margin-bottom: 20px; }
+    .lesson-content li { margin-bottom: 10px; color: #CBD5E1; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="lesson-layout">
+    <!-- الشريط الجانبي (فهرس) -->
+    <div class="lesson-sidebar">
+        <h4>📑 محتويات الدرس</h4>
+        <ul>
+            <li>• المفهوم الأساسي</li>
+            <li>• الشرح التفصيلي</li>
+            <li>• الكود البرمجي</li>
+            <li>• الاختبار السريع</li>
+        </ul>
+        <hr style="border-color: rgba(255,255,255,0.1); margin: 20px 0;">
+        <a href="/level/{{ level.level_id }}" style="color: var(--text-secondary); display: block; text-align: center;">← العودة للمستوى</a>
+    </div>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="lesson-main">
+        <h1 style="color: #fff; font-size: 2.2rem; margin-bottom: 10px;">{{ lesson.title }}</h1>
+        <p style="color: var(--text-secondary); margin-bottom: 30px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 20px;">المستوى: {{ level.title }}</p>
+        
+        <div class="lesson-content">
+            {{ lesson.content | safe }}
+        </div>
+
+        <!-- الكود إن وجد -->
+        {% if lesson.code_example %}
+        <div style="margin-top: 40px;">
+            <h4 style="color: var(--ai-green); margin-bottom: 10px;">💻 الكود الكامل (main.cpp)</h4>
+            <pre><code class="language-cpp">{{ lesson.code_example }}</code></pre>
+        </div>
+        {% endif %}
+
+        <!-- الاختبار -->
+        {% if lesson.quiz %}
+        <div class="quiz-section" style="background: rgba(155, 114, 255, 0.05); border: 1px solid var(--neural-purple); padding: 30px; border-radius: 12px; margin-top: 50px; box-shadow: 0 0 20px rgba(155, 114, 255, 0.1);">
+            <h3 style="color: var(--neural-purple); margin-bottom: 20px; font-size: 1.4rem;">📝 اختبار الإتقان</h3>
+            <p style="color: #fff; margin-bottom: 20px; font-weight: bold; font-size: 1.1rem;">{{ lesson.quiz.question }}</p>
+            <div id="quiz-options">
+                {% for option in lesson.quiz.options %}
+                <button class="quiz-btn" onclick="checkAnswer({{ loop.index0 }}, {{ lesson.quiz.correct }}, this)">{{ option }}</button>
+                {% endfor %}
+            </div>
+            <div id="quiz-result" style="margin-top: 20px; font-weight: bold; text-align: center; font-size: 1.2rem;"></div>
+        </div>
+        {% endif %}
+        
+        <!-- التنقل -->
+        <div style="margin-top: 50px; display: flex; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
+            <a href="/level/{{ level.level_id }}" class="btn-ai" style="border-color: var(--text-secondary); color: var(--text-secondary);">إنهاء وعودة</a>
+            {% if lesson.id < level.lessons | length %}
+            <a href="/level/{{ level.level_id }}/lesson/{{ lesson.id + 1 }}" class="btn-ai" style="border-color: var(--ai-green); color: var(--ai-green);">الدرس التالي ←</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
+<script>
+    function checkAnswer(selected, correct, btn) {
+        const result = document.getElementById('quiz-result');
+        // إزالة الألوان القديمة
+        document.querySelectorAll('.quiz-btn').forEach(b => b.style.borderColor = 'rgba(155, 114, 255, 0.3)');
+        
+        if (selected === correct) {
+            btn.style.borderColor = 'var(--ai-green)';
+            btn.style.background = 'rgba(53, 230, 165, 0.1)';
+            result.innerHTML = '<span style="color: var(--ai-green);">✅ إجابة صحيحة! لقد استوعبت المفهوم.</span>';
+        } else {
+            btn.style.borderColor = 'var(--error)';
+            btn.style.background = 'rgba(255, 83, 107, 0.1)';
+            result.innerHTML = '<span style="color: var(--error);">❌ إجابة غير صحيحة. راجع الشرح وحاول مجدداً.</span>';
+        }
+    }
+</script>
+{% endblock %}

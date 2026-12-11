@@ -1,25 +1,13 @@
-from flask import Blueprint, g, render_template
+from flask import Blueprint, render_template, redirect
 
-from app.content.curriculum import STAGES
-from app.services.progress import build_overview
+bp = Blueprint('main', __name__)
 
-bp = Blueprint("main", __name__)
-
-
-def _overview():
-    return build_overview(g.user.id if g.user else None)
-
-
-@bp.get("/")
+@bp.route('/')
 def home():
-    return render_template("home.html", stages=STAGES, ov=_overview())
+    # شاشة الترحيب
+    return render_template('index.html')
 
-
-@bp.get("/path")
-def path():
-    return render_template("path.html", ov=_overview())
-
-
-@bp.get("/healthz")
-def healthz():
-    return "ok", 200, {"Content-Type": "text/plain"}
+@bp.route('/dashboard')
+def dashboard():
+    # عند الدخول، نوجهه فوراً لأكاديمية C++ (أول وحدة تعليمية)
+    return redirect('/cpp-basics')

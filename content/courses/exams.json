@@ -1,0 +1,60 @@
+{
+  "exams": [
+    {
+      "id": "exam_cout",
+      "title": "امتحان: أمر الطباعة (cout)",
+      "question_en": "Write a C++ program to print exactly: Hello Codeforge!",
+      "hint_ar": "استخدم cout لطباعة النص.",
+      "initial_code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    // Write your code here\n    \n    return 0;\n}",
+      "expected_output": "Hello Codeforge!"
+    },
+    {
+      "id": "exam_variables",
+      "title": "امتحان: المتغيرات",
+      "question_en": "Create an integer variable named 'age' and set it to 25. Then print it.",
+      "hint_ar": "استخدم int لتعريف المتغير، ثم اطبعه باستخدام cout.",
+      "initial_code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    // Write your code here\n    \n    return 0;\n}",
+      "expected_output": "25"
+    },
+    {
+      "id": "exam_if",
+      "title": "امتحان: الشروط (if)",
+      "question_en": "Create a variable x = 10. If x is greater than 5, print 'Big', else print 'Small'.",
+      "hint_ar": "استخدم جملة if و else لمقارنة المتغير x بالرقم 5.",
+      "initial_code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int x = 10;\n    // Write your if statement here\n    \n    return 0;\n}",
+      "expected_output": "Big"
+    },
+    {
+      "id": "exam_loop_for",
+      "title": "امتحان: حلقة for",
+      "question_en": "Use a for loop to print numbers from 1 to 5, each on a new line.",
+      "hint_ar": "ابدأ العداد من 1، واستمر حتى 5، واطبع رقم ثم endl.",
+      "initial_code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    // Write your loop here\n    \n    return 0;\n}",
+      "expected_output": "1\n2\n3\n4\n5"
+    },
+    {
+      "id": "exam_while",
+      "title": "امتحان: حلقة while",
+      "question_en": "Create a variable i = 3. Use a while loop to print 'Go' 3 times (stop when i reaches 0).",
+      "hint_ar": "الشرط يكون i > 0، ولا تنسَ إنقاص i داخل الحلقة.",
+      "initial_code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int i = 3;\n    // Write your while loop here\n    \n    return 0;\n}",
+      "expected_output": "Go\nGo\nGo"
+    },
+    {
+      "id": "exam_switch",
+      "title": "امتحان: switch",
+      "question_en": "Use a switch statement on a variable x = 2. Print 'Two' for case 2, and 'Other' for default.",
+      "hint_ar": "اكتب switch(x)، ثم case 2: واطبع Two، ثم break، وأخيراً default.",
+      "initial_code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int x = 2;\n    // Write your switch statement here\n    \n    return 0;\n}",
+      "expected_output": "Two"
+    },
+    {
+      "id": "exam_functions",
+      "title": "امتحان: الدوال",
+      "question_en": "Create a function named 'multiply' that takes two ints (a, b) and returns their product. Call it with 4 and 5, and print the result.",
+      "hint_ar": "int multiply(int a, int b) { return a * b; } ثم استدعها في main.",
+      "initial_code": "#include <iostream>\nusing namespace std;\n\n// Define your function here\n\nint main() {\n    // Call the function and print the result\n    \n    return 0;\n}",
+      "expected_output": "20"
+    }
+  ]
+}

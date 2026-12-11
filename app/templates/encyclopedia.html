@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}CODEFORGE | موسوعة C++{% endblock %}
+
+{% block extra_css %}
+<style>
+    .term-badge { background: rgba(155,114,255,0.15); color: #9B72FF; padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: bold; margin-right: 10px; border: 1px solid #9B72FF; }
+    .search-box { width: 100%; padding: 15px; background: rgba(18,31,54,0.8); border: 1px solid #9B72FF; border-radius: 12px; color: #fff; font-family: var(--font-ar); font-size: 1.1rem; outline: none; margin-bottom: 30px; box-shadow: 0 0 20px rgba(155,114,255,0.2); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: 0 auto; padding: 20px;">
+    <div style="text-align: center; margin-bottom: 40px;">
+        <h1 style="color: #9B72FF; font-size: 2.5rem; text-shadow: 0 0 15px rgba(155,114,255,0.4);">📖 موسوعة C++</h1>
+    </div>
+    <input type="text" id="searchInput" class="search-box" placeholder="ابحث عن مصطلح..." onkeyup="filterTerms()">
+    <div id="encyclopedia-container">
+        {% for cat in categories %}
+        <div class="category-section" style="margin-bottom: 40px;">
+            <h2 style="color: var(--ai-cyan); font-size: 1.5rem; margin-bottom: 20px; border-bottom: 1px solid rgba(56,232,255,0.2); padding-bottom: 10px;">{{ cat.icon }} {{ cat.title }}</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;" class="responsive-grid">
+                {% for item in cat['items'] %}
+                <div class="ai-card term-card" style="border-right: 3px solid #9B72FF; padding: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <h4 style="color: #fff; font-family: monospace; direction: ltr; text-align: left; margin: 0; font-size: 1.1rem;">{{ item.term }}</h4>
+                        <span class="term-badge">{{ item.type }}</span>
+                    </div>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6; margin: 0;">{{ item.desc }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <div id="no-results" style="display: none; text-align: center; padding: 40px; color: var(--text-secondary);"><h3>🔍 لم يتم العثور على نتائج.</h3></div>
+</div>
+<script>
+    function filterTerms() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const cards = document.querySelectorAll('.term-card');
+        let hasVisible = false;
+        cards.forEach(card => {
+            if (card.innerText.toLowerCase().includes(query)) { card.style.display = 'block'; hasVisible = true; }
+            else { card.style.display = 'none'; }
+        });
+        document.querySelectorAll('.category-section').forEach(section => {
+            section.style.display = section.querySelectorAll('.term-card[style*="display: block"]').length === 0 ? 'none' : 'block';
+        });
+        document.getElementById('no-results').style.display = hasVisible ? 'none' : 'block';
+    }
+</script>
+<style>@media (max-width: 768px) { .responsive-grid { grid-template-columns: 1fr !important; } }</style>
+{% endblock %}

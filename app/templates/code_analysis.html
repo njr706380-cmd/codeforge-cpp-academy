@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}CODEFORGE | {{ lesson.title }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto; padding: 20px;">
+    
+    <div style="text-align: center; margin-bottom: 40px;">
+        <h1 style="color: #FFB020; font-size: 2rem; text-shadow: 0 0 15px rgba(255,176,32,0.4);">🔬 {{ lesson.title }}</h1>
+        <p style="color: var(--text-secondary);">اضغط على أي سطر في الكود لتحليل عناصره.</p>
+    </div>
+
+    <!-- القسم الأول: تحليل سطر بسطر -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 40px;" class="responsive-grid">
+        
+        <!-- الكود -->
+        <div class="ai-card" style="padding: 0; background: #0d1117; border: 1px solid #30363d;">
+            <div style="background: #161b22; padding: 10px 15px; border-bottom: 1px solid #30363d; color: #8b949e; font-size: 0.9rem;">main.cpp</div>
+            <div style="padding: 15px; direction: ltr; text-align: left; font-family: 'Fira Code', monospace; font-size: 15px; line-height: 1.8;" id="code-container">
+                {% for line in lesson.code_lines %}
+                <div class="code-line" onclick="analyzeLine({{ loop.index0 }}, this)" style="cursor: pointer; padding: 2px 5px; border-radius: 4px; transition: 0.3s;">
+                    <span style="color: #484f58; margin-right: 15px; user-select: none;">{{ line.line }}</span> <span style="color: #c9d1d9;">{{ line.code }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- لوحة التحليل -->
+        <div class="ai-card" id="analysis-panel" style="background: rgba(255, 176, 32, 0.05); border: 1px solid #FFB020; display: flex; flex-direction: column; justify-content: center;">
+            <h3 style="color: #FFB020; margin-bottom: 15px;">🔍 التحليل التفصيلي</h3>
+            <p style="color: var(--text-secondary);" id="default-msg">اضغط على سطر لبدء التحليل...</p>
+            
+            <div id="analysis-content" style="display: none;">
+                <div style="margin-bottom: 15px;">
+                    <span style="color: #8b949e; font-size: 0.9rem;">الشرح:</span>
+                    <p style="color: #fff; font-size: 1.1rem; margin-top: 5px;" id="line-exp"></p>
+                </div>
+                <div style="display: flex; gap: 15px;">
+                    <div style="background: rgba(0,0,0,0.3); padding: 10px; border-radius: 8px; flex: 1;">
+                        <span style="color: var(--ai-cyan); font-size: 0.8rem;">الكلمات المحجوزة</span>
+                        <div id="line-keywords" style="font-family: monospace; color: #fff; margin-top: 5px;"></div>
+                    </div>
+                    <div style="background: rgba(0,0,0,0.3); padding: 10px; border-radius: 8px; flex: 1;">
+                        <span style="color: var(--neural-purple); font-size: 0.8rem;">الرموز</span>
+                        <div id="line-symbols" style="font-family: monospace; color: #fff; margin-top: 5px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- القسم الثاني: نظام المقارنة -->
+    <div style="margin-bottom: 40px;">
+        <h2 style="color: #fff; font-size: 1.5rem; margin-bottom: 20px; border-right: 4px solid var(--ai-green); padding-right: 10px;">⚖️ نظام المقارنة (الصحيح vs الخطأ)</h2>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;" class="responsive-grid">
+            <!-- الصحيح -->
+            <div class="ai-card" style="border-color: var(--ai-green); background: rgba(53, 230, 165, 0.05);">
+                <h4 style="color: var(--ai-green); margin-bottom: 10px;">✅ الكتابة الصحيحة</h4>
+                <pre style="direction: ltr; text-align: left; background: #0d1117; padding: 15px; border-radius: 8px; color: #c9d1d9; font-family: monospace; margin: 0; white-space: pre-wrap;">{{ lesson.comparison.correct }}</pre>
+                <div style="margin-top: 15px; font-size: 0.9rem; color: var(--text-secondary);">
+                    <strong>الناتج المتوقع:</strong> <span style="color: var(--ai-green);">{{ lesson.comparison.expected_output }}</span>
+                </div>
+            </div>
+            <!-- الخطأ -->
+            <div class="ai-card" style="border-color: var(--error); background: rgba(255, 83, 107, 0.05);">
+                <h4 style="color: var(--error); margin-bottom: 10px;">❌ الكتابة الخاطئة</h4>
+                <pre style="direction: ltr; text-align: left; background: #0d1117; padding: 15px; border-radius: 8px; color: #c9d1d9; font-family: monospace; margin: 0; white-space: pre-wrap;">{{ lesson.comparison.incorrect }}</pre>
+                <div style="margin-top: 15px; font-size: 0.9rem; color: var(--error);">
+                    <strong>سبب الخطأ:</strong> {{ lesson.comparison.error_reason }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- القسم الثالث: جدول تتبع التنفيذ -->
+    <div style="margin-bottom: 40px;">
+        <h2 style="color: #fff; font-size: 1.5rem; margin-bottom: 20px; border-right: 4px solid var(--ai-cyan); padding-right: 10px;">🏃 جدول تتبع التنفيذ (Trace Table)</h2>
+        <div class="ai-card" style="padding: 0; overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: right; direction: rtl;">
+                <thead>
+                    <tr style="background: rgba(56, 232, 255, 0.1); color: var(--ai-cyan);">
+                        <th style="padding: 15px; border-bottom: 2px solid var(--ai-cyan);">الخطوة</th>
+                        <th style="padding: 15px; border-bottom: 2px solid var(--ai-cyan);">التعليمة</th>
+                        <th style="padding: 15px; border-bottom: 2px solid var(--ai-cyan);">قيمة المتغير (قبل)</th>
+                        <th style="padding: 15px; border-bottom: 2px solid var(--ai-cyan);">قيمة المتغير (بعد)</th>
+                        <th style="padding: 15px; border-bottom: 2px solid var(--ai-cyan);">الناتج</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in lesson.trace_table %}
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.05); transition: 0.3s;" onmouseover="this.style.background='rgba(56, 232, 255, 0.05)'" onmouseout="this.style.background='transparent'">
+                        <td style="padding: 15px; color: #fff;">{{ row.step }}</td>
+                        <td style="padding: 15px; color: var(--ai-cyan); font-family: monospace; direction: ltr; text-align: left;">{{ row.instruction }}</td>
+                        <td style="padding: 15px; color: var(--text-secondary);">{{ row.var_before }}</td>
+                        <td style="padding: 15px; color: var(--neural-purple); font-weight: bold;">{{ row.var_after }}</td>
+                        <td style="padding: 15px; color: var(--ai-green);">{{ row.output }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<style>
+    @media (max-width: 768px) {
+        .responsive-grid { grid-template-columns: 1fr !important; }
+    }
+    .code-line:hover { background: rgba(56, 232, 255, 0.1) !important; }
+    .code-line.active { background: rgba(255, 176, 32, 0.2) !important; border-right: 3px solid #FFB020; }
+</style>
+
+<script>
+    const linesData = {{ lesson.code_lines | tojson | safe }};
+
+    function analyzeLine(index, element) {
+        // إزالة التحديد السابق
+        document.querySelectorAll('.code-line').forEach(el => el.classList.remove('active'));
+        element.classList.add('active');
+
+        const data = linesData[index];
+        
+        // إخفاء رسالة البداية وإظهار المحتوى
+        document.getElementById('default-msg').style.display = 'none';
+        document.getElementById('analysis-content').style.display = 'block';
+
+        // تعبئة البيانات
+        document.getElementById('line-exp').innerText = data.explanation;
+        document.getElementById('line-keywords').innerText = data.keyword || '-';
+        document.getElementById('line-symbols').innerText = data.symbol || '-';
+    }
+</script>
+{% endblock %}

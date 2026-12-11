@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}CODEFORGE | {{ lesson.title }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: 0 auto; padding: 20px;">
+    
+    <div style="text-align: center; margin-bottom: 30px;">
+        <h1 style="color: #438BFF; font-size: 2.2rem; text-shadow: 0 0 15px rgba(67,139,255,0.4);">💻 {{ lesson.title }}</h1>
+        <p style="color: var(--text-secondary); margin-top: 10px;">{{ lesson.description }}</p>
+    </div>
+
+    <!-- شريط التحديات -->
+    <div style="display: flex; justify-content: center; gap: 10px; margin-bottom: 20px;">
+        {% for ch in lesson.challenges %}
+        <button class="btn-ai" id="ch-btn-{{ loop.index0 }}" onclick="loadChallenge({{ loop.index0 }})" style="padding: 8px 15px; font-size: 0.9rem; border-color: rgba(255,255,255,0.2); color: #fff;">تحدي {{ loop.index }}</button>
+        {% endfor %}
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;" class="responsive-grid">
+        
+        <!-- لوحة التحكم والتلميحات -->
+        <div class="ai-card" style="border-color: #438BFF; display: flex; flex-direction: column;">
+            <div id="ch-type" style="display: inline-block; background: rgba(67,139,255,0.1); color: #438BFF; padding: 5px 15px; border-radius: 20px; font-weight: bold; margin-bottom: 15px; font-size: 0.9rem;">نوع التحدي</div>
+            <h3 style="color: #fff; margin-bottom: 15px; font-size: 1.1rem;" id="ch-desc">وصف التحدي...</h3>
+            
+            <div style="margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
+                <button class="btn-ai" id="hint-btn" onclick="showHint()" style="width: 100%; border-color: #FFB020; color: #FFB020; margin-bottom: 10px;">💡 طلب تلميح (0/3)</button>
+                <div id="hint-box" style="display: none; background: rgba(255,176,32,0.1); border-right: 3px solid #FFB020; padding: 15px; border-radius: 8px; color: #fff; line-height: 1.6; margin-bottom: 10px;"></div>
+                
+                <button class="btn-ai" onclick="showSolution()" style="width: 100%; border-color: #FF536B; color: #FF536B; font-size: 0.8rem; padding: 8px;">👁️ كشف الحل الكامل (للمساعدة فقط)</button>
+            </div>
+        </div>
+
+        <!-- محرر الكود والمترجم -->
+        <div class="ai-card" style="border-color: #438BFF; padding: 0; background: #0d1117; overflow: hidden; display: flex; flex-direction: column;">
+            <div style="background: #161b22; padding: 10px 15px; border-bottom: 1px solid #30363d; color: #8b949e; font-size: 0.9rem; display: flex; justify-content: space-between;">
+                <span>main.cpp</span>
+                <span id="ch-status" style="color: #FFB020;">بانتظار التنفيذ...</span>
+            </div>
+            
+            <textarea id="code-editor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" style="width: 100%; height: 300px; background: #0d1117; color: #c9d1d9; font-family: 'Fira Code', monospace; font-size: 15px; padding: 15px; border: none; outline: none; resize: none; line-height: 1.5; direction: ltr; text-align: left;"></textarea>
+            
+            <div style="padding: 10px; background: #161b22; border-top: 1px solid #30363d;">
+                <button class="btn-ai" onclick="runCode()" id="run-btn" style="width: 100%; border-color: var(--ai-green); color: var(--ai-green); padding: 12px;">▶ تشغيل الكود</button>
+            </div>
+            
+            <div class="terminal" id="terminal" style="background: #000; color: #35E6A5; padding: 15px; font-family: monospace; min-height: 100px; direction: ltr; text-align: left; border-top: 1px solid #333; white-space: pre-wrap;">الناتج سيظهر هنا...</div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @media (max-width: 768px) { .responsive-grid { grid-template-columns: 1fr !important; } }
+</style>
+
+<script>
+    const lessonData = {{ lesson | tojson | safe }};
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    let currentIndex = 0;
+    let hintIndex = 0;
+
+    const editor = document.getElementById('code-editor');
+    const terminal = document.getElementById('terminal');
+
+    function loadChallenge(index) {
+        currentIndex = index;
+        hintIndex = 0;
+        const ch = lessonData.challenges[index];
+        
+        // تحديث أزرار التحديات
+        document.querySelectorAll('[id^="ch-btn-"]').forEach((btn, i) => {
+            btn.style.background = i === index ? 'rgba(67,139,255,0.2)' : 'transparent';
+            btn.style.borderColor = i === index ? '#438BFF' : 'rgba(255,255,255,0.2)';
+        });
+
+        // تحديث البيانات
+        document.getElementById('ch-type').innerText = ch.type;
+        document.getElementById('ch-desc').innerText = ch.desc;
+        editor.value = ch.initial_code;
+        
+        // تصفير الحالة والتلميحات
+        document.getElementById('hint-box').style.display = 'none';
+        document.getElementById('hint-btn').innerText = `💡 طلب تلميح (0/${ch.hints.length})`;
+        document.getElementById('ch-status').innerText = "بانتظار التنفيذ...";
+        document.getElementById('ch-status').style.color = "#FFB020";
+        terminal.innerText = "الناتج سيظهر هنا...";
+        terminal.style.color = "#35E6A5";
+    }
+
+    function showHint() {
+        const ch = lessonData.challenges[currentIndex];
+        if (hintIndex < ch.hints.length) {
+            fetch('/api/log_hint', { method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken} });
+            const hintBox = document.getElementById('hint-box');
+            hintBox.style.display = 'block';
+            hintBox.innerText = "💡 " + ch.hints[hintIndex];
+            hintIndex++;
+            document.getElementById('hint-btn').innerText = `💡 طلب تلميح (${hintIndex}/${ch.hints.length})`;
+            
+            if (hintIndex === ch.hints.length) {
+                document.getElementById('hint-btn').innerText = `💡 لا توجد تلميحات أخرى`;
+                document.getElementById('hint-btn').disabled = true;
+            }
+        }
+    }
+
+    function showSolution() {
+        const ch = lessonData.challenges[currentIndex];
+        if (confirm("هل أنت متأكد؟ كشف الحل يقلل من فرصة التعلم، حاول استخدام التلميحات أولاً.")) {
+            editor.value = ch.solution;
+        }
+    }
+
+    async function runCode() {
+        document.activeElement.blur(); // إغلاق الكيبورد
+        const code = editor.value;
+        terminal.innerText = "جاري التجميع...";
+        
+        try {
+            const res = await fetch('/run_code', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+                body: JSON.stringify({ code: code })
+            });
+            const data = await res.json();
+            
+            if (data.type === 'error') {
+                terminal.innerText = data.output;
+                terminal.style.color = '#FF536B';
+                document.getElementById('ch-status').innerText = "❌ يوجد خطأ";
+                document.getElementById('ch-status').style.color = "#FF536B";
+            } else {
+                terminal.innerText = data.output || "تم التنفيذ بنجاح (بدون ناتج).";
+                terminal.style.color = '#35E6A5';
+                
+                // التحقق من صحة الحل
+                const ch = lessonData.challenges[currentIndex];
+                if (data.output.includes(ch.expected)) {
+                    document.getElementById('ch-status').innerText = "✅ إجابة صحيحة!";
+                    document.getElementById('ch-status').style.color = "var(--ai-green)";
+                } else {
+                    document.getElementById('ch-status').innerText = "⚠️ الكود يعمل ولكن الناتج غير متوقع";
+                    document.getElementById('ch-status').style.color = "#FFB020";
+                }
+            }
+        } catch (e) {
+            terminal.innerText = "خطأ في الاتصال بالسيرفر.";
+            terminal.style.color = '#FF536B';
+        }
+    }
+
+    // تحميل التحدي الأول
+    loadChallenge(0);
+</script>
+{% endblock %}

@@ -4,7 +4,7 @@ import shutil
 
 from flask import current_app
 
-from app.security import is_admin
+from app.core.security import is_admin
 from app.services.runner import RUNNER_VERSION
 from config import INSTANCE_DIR
 

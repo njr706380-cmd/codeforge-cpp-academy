@@ -1,19 +1,48 @@
-{% extends "base.html" %}{% block content %}
-<div class="dashboard-header">
-    <h1>أهلاً بك، <span class="text-cyan">{{ current_user.username }}</span> 👋</h1>
-    <p>استعد لتعلم البرمجة</p>
+{% extends "base.html" %}
+{% block title %}CODEFORGE | Dashboard{% endblock %}
+{% block content %}
+<div style="text-align: center; margin-bottom: 50px; margin-top: 20px;">
+    <h1 style="font-size: 2.5rem; color: #fff; text-shadow: 0 0 20px rgba(49,213,232,0.4); margin-bottom: 10px;">عالم التعلم الرقمي</h1>
+    <p style="color: var(--text-secondary); font-size: 1.1rem;">اختر بوابتك التالية للانطلاق.</p>
 </div>
-<div class="stats-grid">
-    <div class="glass-panel stat-card">
-        <h3>مستوى التقدم</h3>
-        <div class="circle-progress" style="--p: {{ current_user.progress }};">
-            <span>{{ current_user.progress }}%</span>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px;">
+    
+    <!-- بطاقة الأكاديمية -->
+    <a href="/cpp-basics" style="text-decoration: none;">
+        <div class="glass-card floating" style="padding: 40px 20px; text-align: center; border-bottom: 3px solid var(--neon-cyan);">
+            <div style="font-size: 4rem; margin-bottom: 20px; filter: drop-shadow(0 0 15px var(--neon-cyan));">🧱</div>
+            <h2 style="color: var(--neon-cyan); margin-bottom: 15px; font-family: var(--font-code); letter-spacing: 1px;">C++ Academy</h2>
+            <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6;">الأكاديمية التعليمية والمكتبة البرمجية.</p>
         </div>
-    </div>
-    <div class="glass-panel stat-card">
-        <h3>روابط سريعة</h3>
-        <a href="{{ url_for('main.learning_path') }}" class="btn btn-primary w-100 mb-2">متابعة المسار</a>
-        <a href="{{ url_for('main.playground') }}" class="btn btn-secondary w-100">فتح المحرر</a>
-    </div>
+    </a>
+
+    <!-- بطاقة الامتحانات -->
+    <a href="/exams" style="text-decoration: none;">
+        <div class="glass-card floating" style="padding: 40px 20px; text-align: center; border-bottom: 3px solid var(--ai-violet); animation-delay: 0.2s;">
+            <div style="font-size: 4rem; margin-bottom: 20px; filter: drop-shadow(0 0 15px var(--ai-violet));">📝</div>
+            <h2 style="color: var(--ai-violet); margin-bottom: 15px; font-family: var(--font-code); letter-spacing: 1px;">Exam Center</h2>
+            <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6;">مركز الامتحانات والاختبارات والتقييم.</p>
+        </div>
+    </a>
+
+    <!-- بطاقة الإنجازات -->
+    <a href="/todos" style="text-decoration: none;">
+        <div class="glass-card floating" style="padding: 40px 20px; text-align: center; border-bottom: 3px solid var(--success-green); animation-delay: 0.4s;">
+            <div style="font-size: 4rem; margin-bottom: 20px; filter: drop-shadow(0 0 15px var(--success-green));">🏆</div>
+            <h2 style="color: var(--success-green); margin-bottom: 15px; font-family: var(--font-code); letter-spacing: 1px;">Achievements</h2>
+            <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6;">قائمة الإنجازات والمهام اليومية ومتابعة التقدم.</p>
+        </div>
+    </a>
+
+    <!-- بطاقة الملف الشخصي -->
+    <a href="/my-profile" style="text-decoration: none;">
+        <div class="glass-card floating" style="padding: 40px 20px; text-align: center; border-bottom: 3px solid #fff; animation-delay: 0.6s;">
+            <div style="font-size: 4rem; margin-bottom: 20px; filter: drop-shadow(0 0 15px #fff);">👤</div>
+            <h2 style="color: #fff; margin-bottom: 15px; font-family: var(--font-code); letter-spacing: 1px;">Student Profile</h2>
+            <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6;">الملف التعليمي والإحصائيات وسجل التعلم.</p>
+        </div>
+    </a>
+
 </div>
 {% endblock %}

@@ -1,7 +1,7 @@
 """Achievements are awarded automatically and only once per user."""
 from sqlalchemy.exc import IntegrityError
 
-from app.db import db_session
+from app.core.database import db_session
 from app.models import Achievement
 from app.services.progress import build_overview
 

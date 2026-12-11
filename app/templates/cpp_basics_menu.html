@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}CODEFORGE | C++ Academy{% endblock %}
+{% block content %}
+<div style="text-align: center; margin-bottom: 40px; padding-top: 10px;">
+    <div class="system-status"><span class="status-dot"></span> SYSTEM ONLINE</div>
+    <h1 style="color: #fff; font-size: 2.2rem; margin-bottom: 8px; font-family: var(--font-code); letter-spacing: 1px;">C++ ACADEMY</h1>
+    <p style="color: var(--text-secondary); font-size: 1rem; margin-bottom: 25px;">مرحباً بك، <strong>{{ g.user.username if g.user else 'Student' }}</strong>! رحلتك تبدأ هنا.</p>
+    
+    <div class="hologram-panel" style="padding: 15px; display: flex; justify-content: space-between; align-items: center;">
+        <div style="text-align: right;">
+            <div style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 5px;">المستوى الحالي</div>
+            <div style="color: #fff; font-weight: bold; font-size: 1.1rem;">المستوى الأول: الأساسيات</div>
+        </div>
+        <div style="width: 50%;">
+            <div style="display: flex; justify-content: space-between; color: var(--text-secondary); font-size: 0.8rem; margin-bottom: 5px;">
+                <span>التقدم</span><span>15%</span>
+            </div>
+            <div style="width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px;">
+                <div style="width: 15%; height: 100%; background: var(--neon-cyan); border-radius: 3px; box-shadow: 0 0 10px var(--neon-cyan);"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 15px;">
+    {% for section in data.sections %}
+    <a href="/cpp-basics/{{ section.id }}" style="text-decoration: none;">
+        <div class="hologram-panel" style="display: flex; align-items: center; gap: 15px; padding: 18px;">
+            <div style="width: 50px; height: 50px; border-radius: 12px; background: rgba(49, 213, 232, 0.1); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; border: 1px solid rgba(49, 213, 232, 0.2);">
+                {{ section.icon }}
+            </div>
+            <div style="flex: 1;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                    <h3 style="color: #fff; font-size: 1.1rem; margin: 0;">{{ section.title }}</h3>
+                    {% if loop.index <= 2 %}
+                        <span class="badge-completed">COMPLETED</span>
+                    {% elif loop.index == 3 %}
+                        <span class="badge-progress">IN PROGRESS</span>
+                    {% else %}
+                        <span class="badge-new">NEW</span>
+                    {% endif %}
+                </div>
+                <p style="color: var(--text-secondary); font-size: 0.85rem; margin: 0 0 8px 0;">{{ section.desc }}</p>
+                <div style="width: 100%; height: 4px; background: rgba(255,255,255,0.05); border-radius: 2px;">
+                    <div style="width: {% if loop.index <= 2 %}100%{% elif loop.index == 3 %}50%{% else %}0%{% endif %}; height: 100%; background: {% if loop.index <= 2 %}var(--success-green){% elif loop.index == 3 %}var(--ai-violet){% else %}var(--neon-cyan){% endif %}; border-radius: 2px;"></div>
+                </div>
+            </div>
+            <div style="color: var(--text-secondary); font-size: 1.2rem;">←</div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% endblock %}
